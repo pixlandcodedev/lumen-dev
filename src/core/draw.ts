@@ -50,7 +50,7 @@ export interface SlotTargets {
 function scaleBound(value: number, scale: number, mode: 'ceil' | 'floor'): number {
   const parsed = parseDecimal(value)
   const shift = scale - parsed.s
-  let n = BigInt(parsed.n)
+  const n = BigInt(parsed.n)
   if (shift >= 0) return Number(n * 10n ** BigInt(shift))
   const div = 10n ** BigInt(-shift)
   const q = n / div

@@ -1,0 +1,42 @@
+button.back,
+button.wordmark,
+.path button.path-row,
+.learner-line button,
+.set-line button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.wordmark { cursor: pointer; }
+.path button.path-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  column-gap: var(--s-3);
+  align-items: start;
+  width: 100%;
+  min-height: 76px;
+  padding: var(--s-4) 0;
+}
+.learner-line button,
+.set-line button {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: var(--tap);
+}
+.sheet { --cw: var(--cell-w); }
+.sheet .c button,
+button.c {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+button.pt-slot { font: inherit; color: inherit; background: transparent; border: 0; }
+button.c:disabled, button.pt-slot:disabled { opacity: 1; }
+.notice { margin-top: var(--s-4); }
+.pin-busy { min-height: 1.5rem; }

@@ -1,0 +1,216 @@
+import { expect, type Page, test } from '@playwright/test'
+
+const ARTIFACTS = '/opt/cursor/artifacts'
+
+async function fits(page: Page) {
+  const extra = await page.evaluate(() => {
+    const root = document.documentElement
+    const body = document.body
+    return Math.max(root.scrollWidth - root.clientWidth, body.scrollWidth - body.clientWidth)
+  })
+  expect(extra).toBeLessThanOrEqual(1)
+}
+
+async function shot(page: Page, name: string) {
+  await fits(page)
+  await page.screenshot({ path: `${ARTIFACTS}/${name}.png` })
+}
+
+async function at(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 900 })
+}
+
+async function press(page: Page, digit: string) {
+  const practice = page.getByRole('group', { name: 'Digits' })
+  const pin = page.getByRole('group', { name: 'PIN digits' })
+  const pad = (await practice.count()) > 0 ? practice : pin
+  await pad.getByRole('button', { name: digit, exact: true }).click()
+}
+
+async function answerAddition(page: Page) {
+  const box = page.locator('[data-practice]')
+  const an = Number(await box.getAttribute('data-an'))
+  const as = Number(await box.getAttribute('data-as'))
+  const bn = Number(await box.getAttribute('data-bn'))
+  const bs = Number(await box.getAttribute('data-bs'))
+  const scale = Math.max(as, bs)
+  const n = an * 10 ** (scale - as) + bn * 10 ** (scale - bs)
+  const digits = String(Math.abs(n))
+  for (const ch of [...digits].reverse()) await press(page, ch)
+  if (n < 0) await page.getByRole('button', { name: 'Toggle the answer sign' }).click()
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+}
+
+test('practice, family, and offline', async ({ page, context }) => {
+  test.setTimeout(240_000)
+  await at(page, 390)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Set a parent PIN' })).toBeVisible()
+
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await expect(page.getByRole('heading', { name: 'Enter the same PIN again' })).toBeVisible()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await expect(page.getByRole('heading', { name: 'Your recovery code' })).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'I have written it down' }).click()
+
+  await expect(page.getByRole('heading', { name: 'What is the learner’s first name?' })).toBeVisible()
+  await shot(page, 'setup-390')
+  await at(page, 1280)
+  await shot(page, 'setup-1280')
+  await at(page, 390)
+  await page.getByLabel('First name').fill('Maya')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '3', exact: true }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '8', exact: true }).click()
+  await page.getByRole('button', { name: 'Save and go home' }).click()
+
+  await expect(page.getByRole('heading', { name: /Maya/ })).toBeVisible()
+  await shot(page, 'home-390')
+  await at(page, 1280)
+  await shot(page, 'home-1280')
+  await at(page, 390)
+
+  await page.getByRole('button', { name: /Add four-digit numbers/ }).click()
+  await expect(page.locator('[data-skill="g3.add.4d"]')).toBeVisible()
+  await shot(page, 'practice-addition-390')
+  await at(page, 1280)
+  await shot(page, 'practice-addition-1280')
+  await at(page, 360)
+  await shot(page, 'practice-360')
+  await at(page, 390)
+
+  await press(page, '1')
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Not yet.' })).toBeVisible()
+  await shot(page, 'not-yet-390')
+  await at(page, 1280)
+  await shot(page, 'not-yet-1280')
+  await at(page, 390)
+  await page.getByRole('button', { name: 'Next problem' }).click()
+
+  for (let n = 1; n < 8; n += 1) {
+    await answerAddition(page)
+    if (n === 1) {
+      await expect(page.getByRole('heading', { name: 'Correct.' })).toBeVisible()
+      await shot(page, 'correct-390')
+      await at(page, 1280)
+      await shot(page, 'correct-1280')
+      await at(page, 390)
+    } else {
+      await expect(page.getByRole('heading', { name: 'Correct.' })).toBeVisible()
+    }
+    await page.getByRole('button', { name: n === 7 ? 'See the summary' : 'Next problem' }).click()
+  }
+
+  await expect(page.getByRole('heading', { name: 'Not yet mastered.' })).toBeVisible()
+  await shot(page, 'summary-390')
+  await at(page, 1280)
+  await shot(page, 'summary-1280')
+  await at(page, 390)
+  await page.getByRole('button', { name: 'Done' }).click()
+
+  await page.evaluate(() => {
+    const raw = localStorage.getItem('lumen.v1')
+    if (!raw) throw new Error('missing record')
+    const record = JSON.parse(raw) as {
+      learners: { skillRecent: Record<string, { correct: boolean; seconds: number; timed: boolean; ratio: number; at: string }[]> }[]
+    }
+    const learner = record.learners[0]
+    if (!learner) throw new Error('missing learner')
+    learner.skillRecent['g3.add.4d'] = Array.from({ length: 10 }, (_, i) => ({
+      correct: true,
+      seconds: i === 4 ? 23 : 14,
+      timed: false,
+      ratio: (i === 4 ? 23 : 14) / 20,
+      at: `2026-11-21T18:${String(i).padStart(2, '0')}:00.000Z`,
+    }))
+    localStorage.setItem('lumen.v1', JSON.stringify(record))
+  })
+  await page.reload()
+  await page.getByRole('button', { name: 'Family' }).click()
+  await expect(page.getByRole('heading', { name: 'Enter the parent PIN' })).toBeVisible()
+  await shot(page, 'pin-390')
+  await at(page, 1280)
+  await shot(page, 'pin-1280')
+  await at(page, 390)
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await expect(page.getByRole('heading', { name: 'Maya' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('.fam-overtime')).toContainText('All right; 1 of the last 10 over time.')
+  await shot(page, 'family-390')
+  await at(page, 1280)
+  await shot(page, 'family-1280')
+  await at(page, 390)
+
+  await page.getByRole('button', { name: 'Add a learner' }).click()
+  await page.getByLabel('First name').fill('Ada')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '4', exact: true }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '8', exact: true }).click()
+  await page.getByRole('button', { name: 'Save and go home' }).click()
+  await expect(page.getByRole('heading', { name: /Ada/ })).toBeVisible()
+
+  await page.getByRole('button', { name: /Multiply a decimal by one digit/ }).click()
+  await press(page, '1')
+  await page.getByRole('button', { name: 'Place the decimal point' }).click()
+  await expect(page.locator('.pt-slot.placed')).toBeVisible()
+  await shot(page, 'practice-decimal-390')
+  await at(page, 1280)
+  await shot(page, 'practice-decimal-1280')
+  await at(page, 390)
+  await page.getByRole('button', { name: 'Leave set and go home' }).click()
+
+  await page.getByRole('button', { name: /Long division by a two-digit number/ }).click()
+  const width = await page.locator('[data-practice]').getAttribute('data-width')
+  expect(Number(width)).toBe(6)
+  await page.getByRole('button', { name: /working pair 1 subtract/ }).first().click()
+  await press(page, '4')
+  await shot(page, 'practice-division-390')
+  await at(page, 1280)
+  await shot(page, 'practice-division-1280')
+  await at(page, 360)
+  await fits(page)
+  await at(page, 390)
+  await page.getByRole('button', { name: 'Leave set and go home' }).click()
+
+  await page.getByRole('button', { name: /Multiply three-digit by two-digit/ }).click()
+  expect(Number(await page.locator('[data-practice]').getAttribute('data-width'))).toBeGreaterThanOrEqual(5)
+  await at(page, 360)
+  await fits(page)
+  await at(page, 390)
+  await page.getByRole('button', { name: 'Leave set and go home' }).click()
+
+  await page.getByRole('button', { name: 'Family' }).click()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await expect(page.getByRole('heading', { name: 'Ada' })).toBeVisible({ timeout: 20_000 })
+  await page.getByRole('button', { name: 'Add a learner' }).click()
+  await page.getByLabel('First name').fill('Leo')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '7', exact: true }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '8', exact: true }).click()
+  await page.getByRole('button', { name: 'Save and go home' }).click()
+  await expect(page.getByRole('heading', { name: /Leo/ })).toBeVisible()
+  await page.getByRole('button', { name: /Subtract a negative/ }).click()
+  await expect(page.getByRole('button', { name: 'Toggle the answer sign' })).toBeVisible()
+  await shot(page, 'practice-subtraction-390')
+  await at(page, 1280)
+  await shot(page, 'practice-subtraction-1280')
+  await at(page, 360)
+  await fits(page)
+  await at(page, 390)
+  await page.getByRole('button', { name: 'Leave set and go home' }).click()
+
+  await page.evaluate(async () => {
+    const ready = await navigator.serviceWorker.ready
+    if (!ready.active) throw new Error('service worker is not active')
+  })
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: /Leo/ })).toBeVisible()
+  await fits(page)
+})

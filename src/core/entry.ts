@@ -249,6 +249,13 @@ export function tapSlot(entry: Entry, area: Active['area'], index = 0): Entry {
   return next
 }
 
+export function focusWork(entry: Entry, pair: number, row: 0 | 1, index: number): Entry {
+  const next = clone(entry)
+  if (isRow(next.active)) next.returnTo = next.active
+  next.active = { area: 'divwork', pair, row, index }
+  return next
+}
+
 export function tapScratch(entry: Entry, id: string): Entry {
   const next = clone(entry)
   if (isRow(next.active)) next.returnTo = next.active

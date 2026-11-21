@@ -5,13 +5,14 @@ export default defineConfig({
   outputDir: 'artifacts/playwright/test-results',
   fullyParallel: false,
   retries: 0,
+  timeout: 240_000,
   use: {
-    baseURL: 'http://127.0.0.1:43123',
+    baseURL: 'http://127.0.0.1:43124',
   },
   webServer: {
-    command: 'npm run dev',
-    url: 'http://127.0.0.1:43123',
-    reuseExistingServer: true,
+    command: 'npx vite preview --host 127.0.0.1 --port 43124 --strictPort',
+    url: 'http://127.0.0.1:43124',
+    reuseExistingServer: false,
     timeout: 60_000,
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

@@ -24,7 +24,8 @@ export function recordWrongPin(state: PinState, now: number): PinState {
   return { failedTries, waitUntil, failedSinceOpen: state.failedSinceOpen + 1 }
 }
 
-export function recordCorrectPin(_state: PinState): PinState {
+export function recordCorrectPin(state: PinState): PinState {
+  void state.failedTries
   return { failedTries: 0, waitUntil: null, failedSinceOpen: 0 }
 }
 
