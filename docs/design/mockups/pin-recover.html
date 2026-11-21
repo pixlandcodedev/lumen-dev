@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forgot PIN · Lumen mockup</title>
+<!-- MOCKUP. Every name, number and score on this page is EXAMPLE DATA (learner "Maya", grade 3 unless noted). -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="lumen.css">
+</head><body>
+<header class="page"><div class="topbar">
+  <a class="back" href="pin-enter.html"><span aria-hidden="true">×</span> Back</a>
+  <span class="topbar-title">Forgot PIN</span><span class="clock-spacer"></span>
+</div></header>
+<main class="page pin">
+  <h1 class="setup-title">Enter the recovery code</h1>
+  <p class="setup-sub">The eight characters written down when the PIN was set.</p>
+  <label class="sr-only" for="rc">Recovery code</label>
+  <div class="code" aria-label="Recovery code K 7 Q F, 3 M X R"><span class="code-cell slot-like">K</span><span class="code-cell slot-like">7</span><span class="code-cell slot-like">Q</span><span class="code-cell slot-like">F</span><span class="code-gap" aria-hidden="true">–</span><span class="code-cell slot-like">3</span><span class="code-cell slot-like">M</span><span class="code-cell slot-like next"></span><span class="code-cell slot-like"></span></div>
+  <input id="rc" class="sr-only" value="K7QF3M" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <div class="pin-msg" role="status" aria-live="polite"></div>
+  <div class="actions pin-actions"><a class="btn btn-primary btn-block" href="pin-recover-new.html">Continue</a></div>
+  <p class="caption pin-forgot">Lost the recovery code too? Clear this site’s data in the browser settings. That removes Lumen’s whole record, so all progress for every learner is lost, and Lumen starts again from the beginning.</p><p class="caption mock-note">Mockup · example data · from “Forgot PIN?”. Letters come from the device keyboard; lower case and a missing dash are accepted. Wrong code: “That code is not right.” and nothing changes; wrong codes count toward the same 30-second wait as wrong PINs.</p></main></body></html>

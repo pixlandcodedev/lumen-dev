@@ -1,0 +1,18 @@
+{
+  "note": "Exactly the seven marks in SPEC.md > Mastery. Each is earned once per learner and never removed (proposal). Checked when a set ends. Day = local calendar date stored on the attempt.",
+  "marks": [
+    {"id": "first-set", "name": "First finished set", "trigger": {"type": "finishedSets", "atLeast": 1}},
+    {"id": "perfect-set", "name": "A perfect set", "trigger": {"type": "finishedSetAllCorrect"}},
+    {"id": "fluent-set", "name": "A fluent timed set", "trigger": {"type": "finishedSetFluent"}},
+    {"id": "three-days", "name": "Practice on three different days", "trigger": {"type": "distinctPracticeDays", "atLeast": 3, "consecutive": false}},
+    {"id": "five-days", "name": "Practice on five different days", "trigger": {"type": "distinctPracticeDays", "atLeast": 5, "consecutive": false}},
+    {"id": "fifteen-trades", "name": "Fifteen correct problems that needed a trade", "trigger": {"type": "correctAttempts", "where": {"neededTrade": true}, "atLeast": 15}},
+    {"id": "twenty-facts", "name": "Twenty correct multiplication or division facts", "trigger": {"type": "correctAttempts", "where": {"isFact": true, "op": ["mul", "div"]}, "atLeast": 20}}
+  ],
+  "definitions": {
+    "finishedSet": "Every problem in the set was checked.",
+    "practiceDay": "A local YYYY-MM-DD with at least one checked attempt (Paper never counts).",
+    "neededTrade": "Set by the generator's column work: any carry (add), any trade incl. across zero (sub), any carry in a product row or partial-product sum (mul, not single-digit facts), a non-zero remainder carried to the next digit after the first quotient digit (long division, not facts), or the size add/sub of a signed addition or subtraction traded. Scratch boxes never affect it.",
+    "isFact": "The attempt's skill has isFact = true in skills.json."
+  }
+}

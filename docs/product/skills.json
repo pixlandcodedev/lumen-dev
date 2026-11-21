@@ -1,0 +1,3470 @@
+[
+ {
+  "id": "k.add.within10",
+  "grade": "K",
+  "order": 1,
+  "op": "add",
+  "name": "Add within 10",
+  "line": "Two numbers that make 10 or less, like 4 + 3.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 0,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 0,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 1,
+    "max": 10
+   }
+  },
+  "maxColumns": 3,
+  "isFact": true,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path, Kindergarten. Year before P1; builds toward MOE Primary Mathematics Syllabus 2021 P1 2.1-2.3. 0 allowed as a number (6 + 0): decided by Daylan, Nov 21 2026."
+ },
+ {
+  "id": "k.sub.within10",
+  "grade": "K",
+  "order": 2,
+  "op": "sub",
+  "name": "Subtract within 10",
+  "line": "Take away from 10 or less, like 9 − 4. The answer can be 0.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 1,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 0,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 0,
+    "max": 10
+   }
+  },
+  "maxColumns": 3,
+  "isFact": true,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path, Kindergarten. 0 allowed as a number and as the answer (7 − 7, 8 − 0): decided by Daylan, Nov 21 2026."
+ },
+ {
+  "id": "g1.add.within20",
+  "grade": "1",
+  "order": 1,
+  "op": "add",
+  "name": "Add within 20",
+  "line": "Two numbers with a total of 20 or less, like 8 + 5.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 0,
+    "max": 20,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 0,
+    "max": 20,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 2,
+    "max": 20
+   },
+   "tradeShare": 0.5
+  },
+  "maxColumns": 3,
+  "isFact": true,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path G1 item 1; MOE Primary Mathematics Syllabus 2021 P1 2.7 (within 20)."
+ },
+ {
+  "id": "g1.sub.within20",
+  "grade": "1",
+  "order": 2,
+  "op": "sub",
+  "name": "Subtract within 20",
+  "line": "Take away from 20 or less, like 13 − 6.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 2,
+    "max": 20,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 0,
+    "max": 20,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 0,
+    "max": 20
+   },
+   "tradeShare": 0.5
+  },
+  "maxColumns": 3,
+  "isFact": true,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path G1 item 1; MOE Primary Mathematics Syllabus 2021 P1 2.7 (within 20)."
+ },
+ {
+  "id": "g1.add.2d1d",
+  "grade": "1",
+  "order": 3,
+  "op": "add",
+  "name": "Two-digit plus ones",
+  "line": "A two-digit number plus a one-digit number, no carrying, like 42 + 5.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 10,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 1,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "max": 99
+   }
+  },
+  "maxColumns": 3,
+  "isFact": false,
+  "needsTrade": "never",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "column",
+  "syllabusNote": "Spec path G1 item 2; MOE Primary Mathematics Syllabus 2021 P1 2.7 (2-digit number and ones without renaming)."
+ },
+ {
+  "id": "g1.sub.2d1d",
+  "grade": "1",
+  "order": 4,
+  "op": "sub",
+  "name": "Two-digit minus ones",
+  "line": "A two-digit number minus a one-digit number, no trading, like 47 − 3.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 10,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 1,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 10
+   }
+  },
+  "maxColumns": 3,
+  "isFact": false,
+  "needsTrade": "never",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "column",
+  "syllabusNote": "Spec path G1 item 2; MOE Primary Mathematics Syllabus 2021 P1 2.7 (without renaming)."
+ },
+ {
+  "id": "g1.add.within100",
+  "grade": "1",
+  "order": 5,
+  "op": "add",
+  "name": "Add within 100",
+  "line": "Two-digit adding up to 100, often with a carry, like 38 + 47.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 10,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 1,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "max": 100
+   },
+   "tradeShare": 0.6
+  },
+  "maxColumns": 4,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G1 item 3; MOE Primary Mathematics Syllabus 2021 P1 2.5-2.6 (within 100, algorithms)."
+ },
+ {
+  "id": "g1.sub.within100",
+  "grade": "1",
+  "order": 6,
+  "op": "sub",
+  "name": "Subtract within 100",
+  "line": "Two-digit subtracting within 100, often with a trade, like 62 − 27.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 11,
+    "max": 100,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 1,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 1
+   },
+   "tradeShare": 0.6
+  },
+  "maxColumns": 4,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G1 item 3; MOE Primary Mathematics Syllabus 2021 P1 2.5-2.6."
+ },
+ {
+  "id": "g1.mul.within40",
+  "grade": "1",
+  "order": 7,
+  "op": "mul",
+  "name": "Multiply within 40",
+  "line": "Two small numbers with a product of 40 or less, like 4 × 6.",
+  "operands": [
+   {
+    "role": "factor",
+    "min": 1,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "factor",
+    "min": 1,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 2,
+    "max": 40
+   }
+  },
+  "maxColumns": 3,
+  "isFact": true,
+  "needsTrade": "never",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path G1 item 4; MOE Primary Mathematics Syllabus 2021 P1 3.3 (multiplying within 40). Factor range 1-10 is Lumen's choice; the syllabus gives only the product limit."
+ },
+ {
+  "id": "g2.add.3d",
+  "grade": "2",
+  "order": 1,
+  "op": "add",
+  "name": "Add within 1,000",
+  "line": "Three-digit adding with carries, total up to 1,000, like 368 + 457.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 10,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 10,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 100,
+    "max": 1000
+   },
+   "tradeShare": 0.7
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G2 item 1; MOE Primary Mathematics Syllabus 2021 P2 2.1 (algorithms up to 3 digits)."
+ },
+ {
+  "id": "g2.sub.3d",
+  "grade": "2",
+  "order": 2,
+  "op": "sub",
+  "name": "Subtract within 1,000",
+  "line": "Three-digit subtracting with trades, like 642 − 278.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 100,
+    "max": 1000,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 10,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 1
+   },
+   "tradeShare": 0.7
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G2 item 1; MOE Primary Mathematics Syllabus 2021 P2 2.1."
+ },
+ {
+  "id": "g2.sub.acrosszero",
+  "grade": "2",
+  "order": 3,
+  "op": "sub",
+  "name": "Subtract across a zero",
+  "line": "Trading through a zero, like 503 − 268 or 1000 − 365.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 100,
+    "max": 1000,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 1,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 1
+   },
+   "acrossZero": true
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "always",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G2 item 1 ('including across a zero'); MOE Primary Mathematics Syllabus 2021 P2 2.1."
+ },
+ {
+  "id": "g2.mul.t2",
+  "grade": "2",
+  "order": 4,
+  "op": "mul",
+  "name": "Table of 2",
+  "line": "The 2 times table through 2 × 10, either order.",
+  "operands": [
+   {
+    "role": "table",
+    "min": 2,
+    "max": 2,
+    "scales": [
+     0
+    ],
+    "sign": "pos",
+    "values": [
+     2
+    ]
+   },
+   {
+    "role": "factor",
+    "min": 1,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "swapOrder": true
+  },
+  "maxColumns": 3,
+  "isFact": true,
+  "needsTrade": "never",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path G2 item 2; MOE Primary Mathematics Syllabus 2021 P2 3.1 (tables of 2, 3, 4, 5 and 10)."
+ },
+ {
+  "id": "g2.mul.t3",
+  "grade": "2",
+  "order": 5,
+  "op": "mul",
+  "name": "Table of 3",
+  "line": "The 3 times table through 3 × 10, either order.",
+  "operands": [
+   {
+    "role": "table",
+    "min": 3,
+    "max": 3,
+    "scales": [
+     0
+    ],
+    "sign": "pos",
+    "values": [
+     3
+    ]
+   },
+   {
+    "role": "factor",
+    "min": 1,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "swapOrder": true
+  },
+  "maxColumns": 3,
+  "isFact": true,
+  "needsTrade": "never",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path G2 item 2; MOE Primary Mathematics Syllabus 2021 P2 3.1 (tables of 2, 3, 4, 5 and 10)."
+ },
+ {
+  "id": "g2.mul.t4",
+  "grade": "2",
+  "order": 6,
+  "op": "mul",
+  "name": "Table of 4",
+  "line": "The 4 times table through 4 × 10, either order.",
+  "operands": [
+   {
+    "role": "table",
+    "min": 4,
+    "max": 4,
+    "scales": [
+     0
+    ],
+    "sign": "pos",
+    "values": [
+     4
+    ]
+   },
+   {
+    "role": "factor",
+    "min": 1,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "swapOrder": true
+  },
+  "maxColumns": 3,
+  "isFact": true,
+  "needsTrade": "never",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path G2 item 2; MOE Primary Mathematics Syllabus 2021 P2 3.1 (tables of 2, 3, 4, 5 and 10)."
+ },
+ {
+  "id": "g2.mul.t5",
+  "grade": "2",
+  "order": 7,
+  "op": "mul",
+  "name": "Table of 5",
+  "line": "The 5 times table through 5 × 10, either order.",
+  "operands": [
+   {
+    "role": "table",
+    "min": 5,
+    "max": 5,
+    "scales": [
+     0
+    ],
+    "sign": "pos",
+    "values": [
+     5
+    ]
+   },
+   {
+    "role": "factor",
+    "min": 1,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "swapOrder": true
+  },
+  "maxColumns": 3,
+  "isFact": true,
+  "needsTrade": "never",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path G2 item 2; MOE Primary Mathematics Syllabus 2021 P2 3.1 (tables of 2, 3, 4, 5 and 10)."
+ },
+ {
+  "id": "g2.mul.t10",
+  "grade": "2",
+  "order": 8,
+  "op": "mul",
+  "name": "Table of 10",
+  "line": "The 10 times table through 10 × 10, either order.",
+  "operands": [
+   {
+    "role": "table",
+    "min": 10,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos",
+    "values": [
+     10
+    ]
+   },
+   {
+    "role": "factor",
+    "min": 1,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "swapOrder": true
+  },
+  "maxColumns": 4,
+  "isFact": true,
+  "needsTrade": "never",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path G2 item 2; MOE Primary Mathematics Syllabus 2021 P2 3.1 (tables of 2, 3, 4, 5 and 10)."
+ },
+ {
+  "id": "g2.div.t2_3_4_5_10",
+  "grade": "2",
+  "order": 9,
+  "op": "div",
+  "name": "Divide by 2, 3, 4, 5, 10",
+  "line": "Division facts for the year's tables, like 32 ÷ 4. No remainder.",
+  "operands": [
+   {
+    "role": "dividend",
+    "min": 2,
+    "max": 100,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "divisor",
+    "min": 2,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos",
+    "values": [
+     2,
+     3,
+     4,
+     5,
+     10
+    ]
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 1,
+    "max": 10
+   }
+  },
+  "maxColumns": 6,
+  "isFact": true,
+  "needsTrade": "never",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path G2 item 3; MOE Primary Mathematics Syllabus 2021 P2 3.4 (dividing within the tables)."
+ },
+ {
+  "id": "g3.add.4d",
+  "grade": "3",
+  "order": 1,
+  "op": "add",
+  "name": "Add four-digit numbers",
+  "line": "Four-digit adding with carries, total under 10,000, like 4,586 + 2,739.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 100,
+    "max": 9999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 100,
+    "max": 9999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 1000,
+    "max": 9999
+   },
+   "tradeShare": 0.8
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G3 item 1; MOE Primary Mathematics Syllabus 2021 P3 2.1 (algorithms up to 4 digits)."
+ },
+ {
+  "id": "g3.sub.4d",
+  "grade": "3",
+  "order": 2,
+  "op": "sub",
+  "name": "Subtract four-digit numbers",
+  "line": "Four-digit subtracting with trades, some across zeros, like 5,920 − 2,662.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 1000,
+    "max": 9999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 100,
+    "max": 9999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 1
+   },
+   "tradeShare": 0.8
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G3 item 1; MOE Primary Mathematics Syllabus 2021 P3 2.1."
+ },
+ {
+  "id": "g3.mul.t6",
+  "grade": "3",
+  "order": 3,
+  "op": "mul",
+  "name": "Table of 6",
+  "line": "The 6 times table through 6 × 10, either order.",
+  "operands": [
+   {
+    "role": "table",
+    "min": 6,
+    "max": 6,
+    "scales": [
+     0
+    ],
+    "sign": "pos",
+    "values": [
+     6
+    ]
+   },
+   {
+    "role": "factor",
+    "min": 1,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "swapOrder": true
+  },
+  "maxColumns": 3,
+  "isFact": true,
+  "needsTrade": "never",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path G3 item 2; MOE Primary Mathematics Syllabus 2021 P3 3.1 (tables of 6, 7, 8 and 9)."
+ },
+ {
+  "id": "g3.mul.t7",
+  "grade": "3",
+  "order": 4,
+  "op": "mul",
+  "name": "Table of 7",
+  "line": "The 7 times table through 7 × 10, either order.",
+  "operands": [
+   {
+    "role": "table",
+    "min": 7,
+    "max": 7,
+    "scales": [
+     0
+    ],
+    "sign": "pos",
+    "values": [
+     7
+    ]
+   },
+   {
+    "role": "factor",
+    "min": 1,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "swapOrder": true
+  },
+  "maxColumns": 3,
+  "isFact": true,
+  "needsTrade": "never",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path G3 item 2; MOE Primary Mathematics Syllabus 2021 P3 3.1 (tables of 6, 7, 8 and 9)."
+ },
+ {
+  "id": "g3.mul.t8",
+  "grade": "3",
+  "order": 5,
+  "op": "mul",
+  "name": "Table of 8",
+  "line": "The 8 times table through 8 × 10, either order.",
+  "operands": [
+   {
+    "role": "table",
+    "min": 8,
+    "max": 8,
+    "scales": [
+     0
+    ],
+    "sign": "pos",
+    "values": [
+     8
+    ]
+   },
+   {
+    "role": "factor",
+    "min": 1,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "swapOrder": true
+  },
+  "maxColumns": 3,
+  "isFact": true,
+  "needsTrade": "never",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path G3 item 2; MOE Primary Mathematics Syllabus 2021 P3 3.1 (tables of 6, 7, 8 and 9)."
+ },
+ {
+  "id": "g3.mul.t9",
+  "grade": "3",
+  "order": 6,
+  "op": "mul",
+  "name": "Table of 9",
+  "line": "The 9 times table through 9 × 10, either order.",
+  "operands": [
+   {
+    "role": "table",
+    "min": 9,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos",
+    "values": [
+     9
+    ]
+   },
+   {
+    "role": "factor",
+    "min": 1,
+    "max": 10,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "swapOrder": true
+  },
+  "maxColumns": 3,
+  "isFact": true,
+  "needsTrade": "never",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path G3 item 2; MOE Primary Mathematics Syllabus 2021 P3 3.1 (tables of 6, 7, 8 and 9)."
+ },
+ {
+  "id": "g3.div.t6_7_8_9",
+  "grade": "3",
+  "order": 7,
+  "op": "div",
+  "name": "Divide by 6, 7, 8, 9",
+  "line": "Division facts for the new tables, like 56 ÷ 7. No remainder.",
+  "operands": [
+   {
+    "role": "dividend",
+    "min": 6,
+    "max": 90,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "divisor",
+    "min": 6,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos",
+    "values": [
+     6,
+     7,
+     8,
+     9
+    ]
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 1,
+    "max": 10
+   }
+  },
+  "maxColumns": 4,
+  "isFact": true,
+  "needsTrade": "never",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "fact",
+  "syllabusNote": "Spec path G3 item 2; MOE Primary Mathematics Syllabus 2021 P3 3.2 (dividing within the tables)."
+ },
+ {
+  "id": "g3.mul.long1d",
+  "grade": "3",
+  "order": 8,
+  "op": "mul",
+  "name": "Multiply by one digit",
+  "line": "A two- or three-digit number times one digit, like 347 × 6.",
+  "operands": [
+   {
+    "role": "factor",
+    "min": 12,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "multiplier",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "tradeShare": 0.8
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G3 item 3 ('a longer number by one digit'); MOE Primary Mathematics Syllabus 2021 P3 3.4 (up to 3 digits by 1 digit)."
+ },
+ {
+  "id": "g3.div.remainder",
+  "grade": "3",
+  "order": 9,
+  "op": "div",
+  "name": "Divide with a remainder",
+  "line": "A table fact with something left over, like 47 ÷ 6 = 7 R 5.",
+  "operands": [
+   {
+    "role": "dividend",
+    "min": 3,
+    "max": 89,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "divisor",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 1,
+    "max": 9
+   }
+  },
+  "maxColumns": 4,
+  "isFact": false,
+  "needsTrade": "never",
+  "needsRemainder": "required",
+  "signed": false,
+  "budgetClass": "remainder",
+  "syllabusNote": "Spec path G3 item 4; MOE Primary Mathematics Syllabus 2021 P3 3.3 (division with remainder)."
+ },
+ {
+  "id": "g3.div.long1d",
+  "grade": "3",
+  "order": 10,
+  "op": "div",
+  "name": "Long division by one digit",
+  "line": "Two- or three-digit number divided by one digit, quotient of two digits or more, like 852 ÷ 4.",
+  "operands": [
+   {
+    "role": "dividend",
+    "min": 20,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "divisor",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "quotientMinDigits": 2,
+   "remainderShare": 0.5,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "mixed",
+  "signed": false,
+  "budgetClass": "longdiv",
+  "syllabusNote": "Spec path G3 item 5; MOE Primary Mathematics Syllabus 2021 P3 3.4 (up to 3 digits by 1 digit)."
+ },
+ {
+  "id": "g4.add.5d",
+  "grade": "4",
+  "order": 1,
+  "op": "add",
+  "name": "Add five-digit numbers",
+  "line": "Five-digit adding with carries, total under 100,000, like 38,457 + 46,968.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 1000,
+    "max": 99999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 1000,
+    "max": 99999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 10000,
+    "max": 99999
+   },
+   "tradeShare": 0.8
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G4 item 1 (five-digit whole numbers); MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 1 (numbers up to 100 000)."
+ },
+ {
+  "id": "g4.sub.5d",
+  "grade": "4",
+  "order": 2,
+  "op": "sub",
+  "name": "Subtract five-digit numbers",
+  "line": "Five-digit subtracting with trades, some across zeros, like 70,305 − 28,467.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 10000,
+    "max": 99999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 1000,
+    "max": 99999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 1
+   },
+   "tradeShare": 0.8
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G4 item 1 (five-digit whole numbers); MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 1."
+ },
+ {
+  "id": "g4.mul.4d1d",
+  "grade": "4",
+  "order": 3,
+  "op": "mul",
+  "name": "Multiply four digits by one digit",
+  "line": "A four-digit number times one digit, like 4,738 × 6.",
+  "operands": [
+   {
+    "role": "factor",
+    "min": 1002,
+    "max": 9999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "multiplier",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "tradeShare": 0.9
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G4 item 1 (five-digit whole numbers), placed before decimals; MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 3.1 (up to 4 digits by 1 digit)."
+ },
+ {
+  "id": "g4.add.dec2",
+  "grade": "4",
+  "order": 4,
+  "op": "add",
+  "name": "Add decimals",
+  "line": "Tenths and hundredths lined up on the point, like 36.7 + 8.45.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "anyDecimal": true,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G4 item 2 (decimals); MOE Primary Mathematics Syllabus 2021 P4 Decimals 2.1 (up to 2 decimal places)."
+ },
+ {
+  "id": "g4.sub.dec2",
+  "grade": "4",
+  "order": 5,
+  "op": "sub",
+  "name": "Subtract decimals",
+  "line": "Tenths and hundredths, blank places count as zero, like 42.3 − 17.85.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 0.2,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 0.01
+   },
+   "anyDecimal": true,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G4 item 2 (decimals); MOE Primary Mathematics Syllabus 2021 P4 Decimals 2.1."
+ },
+ {
+  "id": "g4.add.dec3",
+  "grade": "4",
+  "order": 6,
+  "op": "add",
+  "name": "Add with thousandths",
+  "line": "Decimals with up to three places, like 4.275 + 0.68.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "max": 19.998
+   },
+   "someScale": 3,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G4 item 2 ('some thousandths'). Past the syllabus: the 2021 syllabus lists thousandths for place value (P4 Decimals 1.1) but adds and subtracts to 2 places. Default kept: Daylan left open question 3 unanswered, Nov 21 2026."
+ },
+ {
+  "id": "g4.sub.dec3",
+  "grade": "4",
+  "order": 7,
+  "op": "sub",
+  "name": "Subtract with thousandths",
+  "line": "Decimals with up to three places, like 6.4 − 2.375.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 0.002,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 0.001
+   },
+   "someScale": 3,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G4 item 2 ('some thousandths'). Default kept (open question 3 unanswered, Nov 21 2026)."
+ },
+ {
+  "id": "g4.mul.dec1d",
+  "grade": "4",
+  "order": 8,
+  "op": "mul",
+  "name": "Multiply a decimal by one digit",
+  "line": "Tenths or hundredths times a whole digit, like 23.46 × 7.",
+  "operands": [
+   {
+    "role": "factor",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "multiplier",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "tradeShare": 0.8
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G4 item 2 (multiply decimals); MOE Primary Mathematics Syllabus 2021 P4 Decimals 3.1 (up to 2 decimal places by a 1-digit whole number). Decimal × whole only. Default kept: open question 4 unanswered, Nov 21 2026."
+ },
+ {
+  "id": "g4.mul.2d2d",
+  "grade": "4",
+  "order": 9,
+  "op": "mul",
+  "name": "Multiply two-digit by two-digit",
+  "line": "Ones product, tens product shifted, then the sum, like 47 × 36.",
+  "operands": [
+   {
+    "role": "factor",
+    "min": 12,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "multiplier",
+    "min": 11,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "multiplierNoZeroDigit": true
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "always",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "partial",
+  "syllabusNote": "Spec path G4 item 3 (long multiplication by two digits, partial products); MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 3.1 (up to 3 digits by 2 digits)."
+ },
+ {
+  "id": "g4.mul.3d2d",
+  "grade": "4",
+  "order": 10,
+  "op": "mul",
+  "name": "Multiply three-digit by two-digit",
+  "line": "Long multiplication with two partial products, like 358 × 47.",
+  "operands": [
+   {
+    "role": "factor",
+    "min": 102,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "multiplier",
+    "min": 11,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "multiplierNoZeroDigit": true
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "always",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "partial",
+  "syllabusNote": "Spec path G4 item 3 (long multiplication by two digits, partial products); MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 3.1 (up to 3 digits by 2 digits)."
+ },
+ {
+  "id": "g4.div.long4d1d",
+  "grade": "4",
+  "order": 11,
+  "op": "div",
+  "name": "Long division, four digits",
+  "line": "Up to four digits divided by one digit, like 5,738 ÷ 6.",
+  "operands": [
+   {
+    "role": "dividend",
+    "min": 100,
+    "max": 9999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "divisor",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "quotientMinDigits": 2,
+   "remainderShare": 0.5,
+   "tradeShare": 0.8
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "mixed",
+  "signed": false,
+  "budgetClass": "longdiv",
+  "syllabusNote": "Spec path G4 item 4 (long division); MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 3.2 (up to 4 digits by 1 digit)."
+ },
+ {
+  "id": "g4.div.long2d",
+  "grade": "4",
+  "order": 12,
+  "op": "div",
+  "name": "Long division by a two-digit number",
+  "line": "Three digits divided by 11 to 19, like 684 ÷ 14.",
+  "operands": [
+   {
+    "role": "dividend",
+    "min": 110,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "divisor",
+    "min": 11,
+    "max": 19,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "quotientMinDigits": 1,
+   "remainderShare": 0.5
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "mixed",
+  "signed": false,
+  "budgetClass": "longdiv",
+  "syllabusNote": "Spec path G4 item 4 (long division) ('sometimes by a two-digit divisor'). Past the syllabus: the 2021 syllabus divides by 1 digit only at P4 (Whole Numbers 3.2); range 11-19 is ours. Default kept: open question 5 unanswered, Nov 21 2026."
+ },
+ {
+  "id": "g5.add.5d",
+  "grade": "5",
+  "order": 1,
+  "op": "add",
+  "name": "Add five-digit numbers",
+  "line": "Five-digit adding with carries, total under 100,000, like 38,457 + 46,968.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 1000,
+    "max": 99999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 1000,
+    "max": 99999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 10000,
+    "max": 99999
+   },
+   "tradeShare": 0.8
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G5 ('the same operations, held'); same ranges as G4, kept on purpose; MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 1 (numbers up to 100 000)."
+ },
+ {
+  "id": "g5.sub.5d",
+  "grade": "5",
+  "order": 2,
+  "op": "sub",
+  "name": "Subtract five-digit numbers",
+  "line": "Five-digit subtracting with trades, some across zeros, like 70,305 − 28,467.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 10000,
+    "max": 99999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 1000,
+    "max": 99999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 1
+   },
+   "tradeShare": 0.8
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G5 ('the same operations, held'); same ranges as G4, kept on purpose; MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 1."
+ },
+ {
+  "id": "g5.mul.4d1d",
+  "grade": "5",
+  "order": 3,
+  "op": "mul",
+  "name": "Multiply four digits by one digit",
+  "line": "A four-digit number times one digit, like 4,738 × 6.",
+  "operands": [
+   {
+    "role": "factor",
+    "min": 1002,
+    "max": 9999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "multiplier",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "tradeShare": 0.9
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G5 ('the same operations, held'); same ranges as G4, kept on purpose; MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 3.1 (up to 4 digits by 1 digit)."
+ },
+ {
+  "id": "g5.add.dec2",
+  "grade": "5",
+  "order": 4,
+  "op": "add",
+  "name": "Add decimals",
+  "line": "Tenths and hundredths lined up on the point, like 36.7 + 8.45.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "anyDecimal": true,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G5 ('the same operations, held'); same ranges as G4, kept on purpose; MOE Primary Mathematics Syllabus 2021 P4 Decimals 2.1 (up to 2 decimal places)."
+ },
+ {
+  "id": "g5.sub.dec2",
+  "grade": "5",
+  "order": 5,
+  "op": "sub",
+  "name": "Subtract decimals",
+  "line": "Tenths and hundredths, blank places count as zero, like 42.3 − 17.85.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 0.2,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 0.01
+   },
+   "anyDecimal": true,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G5 ('the same operations, held'); same ranges as G4, kept on purpose; MOE Primary Mathematics Syllabus 2021 P4 Decimals 2.1."
+ },
+ {
+  "id": "g5.add.dec3",
+  "grade": "5",
+  "order": 6,
+  "op": "add",
+  "name": "Add with thousandths",
+  "line": "Decimals with up to three places, like 4.275 + 0.68.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "max": 19.998
+   },
+   "someScale": 3,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G5 ('the same operations, held'); same ranges as G4, kept on purpose ('some thousandths'). Past the syllabus: the 2021 syllabus lists thousandths for place value (P4 Decimals 1.1) but adds and subtracts to 2 places. Default kept: Daylan left open question 3 unanswered, Nov 21 2026."
+ },
+ {
+  "id": "g5.sub.dec3",
+  "grade": "5",
+  "order": 7,
+  "op": "sub",
+  "name": "Subtract with thousandths",
+  "line": "Decimals with up to three places, like 6.4 − 2.375.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 0.002,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 0.001
+   },
+   "someScale": 3,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G5 ('the same operations, held'); same ranges as G4, kept on purpose ('some thousandths'). Default kept (open question 3 unanswered, Nov 21 2026)."
+ },
+ {
+  "id": "g5.mul.dec1d",
+  "grade": "5",
+  "order": 8,
+  "op": "mul",
+  "name": "Multiply a decimal by one digit",
+  "line": "Tenths or hundredths times a whole digit, like 23.46 × 7.",
+  "operands": [
+   {
+    "role": "factor",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "multiplier",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "tradeShare": 0.8
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G5 ('the same operations, held'); same ranges as G4, kept on purpose; MOE Primary Mathematics Syllabus 2021 P4 Decimals 3.1 (up to 2 decimal places by a 1-digit whole number). Decimal × whole only. Default kept: open question 4 unanswered, Nov 21 2026."
+ },
+ {
+  "id": "g5.mul.3d2d",
+  "grade": "5",
+  "order": 9,
+  "op": "mul",
+  "name": "Multiply three-digit by two-digit",
+  "line": "Long multiplication with two partial products, like 358 × 47.",
+  "operands": [
+   {
+    "role": "factor",
+    "min": 102,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "multiplier",
+    "min": 11,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "multiplierNoZeroDigit": true
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "always",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "partial",
+  "syllabusNote": "Spec path G5 ('the same operations, held'); same ranges as G4, kept on purpose; MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 3.1 (up to 3 digits by 2 digits)."
+ },
+ {
+  "id": "g5.div.long4d1d",
+  "grade": "5",
+  "order": 10,
+  "op": "div",
+  "name": "Long division, four digits",
+  "line": "Up to four digits divided by one digit, like 5,738 ÷ 6.",
+  "operands": [
+   {
+    "role": "dividend",
+    "min": 100,
+    "max": 9999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "divisor",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "quotientMinDigits": 2,
+   "remainderShare": 0.5,
+   "tradeShare": 0.8
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "mixed",
+  "signed": false,
+  "budgetClass": "longdiv",
+  "syllabusNote": "Spec path G5 ('the same operations, held'); same ranges as G4, kept on purpose; MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 3.2 (up to 4 digits by 1 digit)."
+ },
+ {
+  "id": "g5.div.long2d",
+  "grade": "5",
+  "order": 11,
+  "op": "div",
+  "name": "Long division by a two-digit number",
+  "line": "Three digits divided by 11 to 19, like 684 ÷ 14.",
+  "operands": [
+   {
+    "role": "dividend",
+    "min": 110,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "divisor",
+    "min": 11,
+    "max": 19,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "quotientMinDigits": 1,
+   "remainderShare": 0.5
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "mixed",
+  "signed": false,
+  "budgetClass": "longdiv",
+  "syllabusNote": "Spec path G5 ('the same operations, held'); same ranges as G4, kept on purpose ('sometimes by a two-digit divisor'). Past the syllabus: the 2021 syllabus divides by 1 digit only at P4 (Whole Numbers 3.2); range 11-19 is ours. Default kept: open question 5 unanswered, Nov 21 2026."
+ },
+ {
+  "id": "g6.add.dec2",
+  "grade": "6",
+  "order": 1,
+  "op": "add",
+  "name": "Add decimals",
+  "line": "Tenths and hundredths lined up on the point, like 36.7 + 8.45.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "anyDecimal": true,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G6 (decimals, long multiplication, long division); held at G4 ranges. The 2021 P6 syllabus adds no new whole-number or decimal column work in scope; MOE Primary Mathematics Syllabus 2021 P4 Decimals 2.1 (up to 2 decimal places)."
+ },
+ {
+  "id": "g6.sub.dec2",
+  "grade": "6",
+  "order": 2,
+  "op": "sub",
+  "name": "Subtract decimals",
+  "line": "Tenths and hundredths, blank places count as zero, like 42.3 − 17.85.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 0.2,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 0.01
+   },
+   "anyDecimal": true,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G6 (decimals, long multiplication, long division); held at G4 ranges. The 2021 P6 syllabus adds no new whole-number or decimal column work in scope; MOE Primary Mathematics Syllabus 2021 P4 Decimals 2.1."
+ },
+ {
+  "id": "g6.add.dec3",
+  "grade": "6",
+  "order": 3,
+  "op": "add",
+  "name": "Add with thousandths",
+  "line": "Decimals with up to three places, like 4.275 + 0.68.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "max": 19.998
+   },
+   "someScale": 3,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G6 (decimals, long multiplication, long division); held at G4 ranges. The 2021 P6 syllabus adds no new whole-number or decimal column work in scope ('some thousandths'). Past the syllabus: the 2021 syllabus lists thousandths for place value (P4 Decimals 1.1) but adds and subtracts to 2 places. Default kept: Daylan left open question 3 unanswered, Nov 21 2026."
+ },
+ {
+  "id": "g6.sub.dec3",
+  "grade": "6",
+  "order": 4,
+  "op": "sub",
+  "name": "Subtract with thousandths",
+  "line": "Decimals with up to three places, like 6.4 − 2.375.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 0.002,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 0.001
+   },
+   "someScale": 3,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G6 (decimals, long multiplication, long division); held at G4 ranges. The 2021 P6 syllabus adds no new whole-number or decimal column work in scope ('some thousandths'). Default kept (open question 3 unanswered, Nov 21 2026)."
+ },
+ {
+  "id": "g6.mul.dec1d",
+  "grade": "6",
+  "order": 5,
+  "op": "mul",
+  "name": "Multiply a decimal by one digit",
+  "line": "Tenths or hundredths times a whole digit, like 23.46 × 7.",
+  "operands": [
+   {
+    "role": "factor",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "multiplier",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "tradeShare": 0.8
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G6 (decimals, long multiplication, long division); held at G4 ranges. The 2021 P6 syllabus adds no new whole-number or decimal column work in scope; MOE Primary Mathematics Syllabus 2021 P4 Decimals 3.1 (up to 2 decimal places by a 1-digit whole number). Decimal × whole only. Default kept: open question 4 unanswered, Nov 21 2026."
+ },
+ {
+  "id": "g6.mul.3d2d",
+  "grade": "6",
+  "order": 6,
+  "op": "mul",
+  "name": "Multiply three-digit by two-digit",
+  "line": "Long multiplication with two partial products, like 358 × 47.",
+  "operands": [
+   {
+    "role": "factor",
+    "min": 102,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "multiplier",
+    "min": 11,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "multiplierNoZeroDigit": true
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "always",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "partial",
+  "syllabusNote": "Spec path G6 (decimals, long multiplication, long division); held at G4 ranges. The 2021 P6 syllabus adds no new whole-number or decimal column work in scope; MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 3.1 (up to 3 digits by 2 digits)."
+ },
+ {
+  "id": "g6.div.long4d1d",
+  "grade": "6",
+  "order": 7,
+  "op": "div",
+  "name": "Long division, four digits",
+  "line": "Up to four digits divided by one digit, like 5,738 ÷ 6.",
+  "operands": [
+   {
+    "role": "dividend",
+    "min": 100,
+    "max": 9999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "divisor",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "quotientMinDigits": 2,
+   "remainderShare": 0.5,
+   "tradeShare": 0.8
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "mixed",
+  "signed": false,
+  "budgetClass": "longdiv",
+  "syllabusNote": "Spec path G6 (decimals, long multiplication, long division); held at G4 ranges. The 2021 P6 syllabus adds no new whole-number or decimal column work in scope; MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 3.2 (up to 4 digits by 1 digit)."
+ },
+ {
+  "id": "g6.div.long2d",
+  "grade": "6",
+  "order": 8,
+  "op": "div",
+  "name": "Long division by a two-digit number",
+  "line": "Three digits divided by 11 to 19, like 684 ÷ 14.",
+  "operands": [
+   {
+    "role": "dividend",
+    "min": 110,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "divisor",
+    "min": 11,
+    "max": 19,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "quotientMinDigits": 1,
+   "remainderShare": 0.5
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "mixed",
+  "signed": false,
+  "budgetClass": "longdiv",
+  "syllabusNote": "Spec path G6 (decimals, long multiplication, long division); held at G4 ranges. The 2021 P6 syllabus adds no new whole-number or decimal column work in scope ('sometimes by a two-digit divisor'). Past the syllabus: the 2021 syllabus divides by 1 digit only at P4 (Whole Numbers 3.2); range 11-19 is ours. Default kept: open question 5 unanswered, Nov 21 2026."
+ },
+ {
+  "id": "g7.add.int.same",
+  "grade": "7",
+  "order": 1,
+  "op": "add",
+  "name": "Add integers, same signs",
+  "line": "Both negative: add the sizes, keep the minus sign, like −34 + (−25).",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 1,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   },
+   {
+    "role": "addend",
+    "min": 1,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   }
+  ],
+  "constraints": {
+   "signs": "same-negative",
+   "result": {
+    "nonZero": true
+   },
+   "tradeShare": 0.5
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": true,
+  "budgetClass": "sign",
+  "syllabusNote": "Spec path G7-8 item 1 ('add integers first'); MOE G2/G3 Mathematics Syllabuses 2020, Sec One N1 1.3 (integers and their four operations). Child picks the sign of the result."
+ },
+ {
+  "id": "g7.add.int.different",
+  "grade": "7",
+  "order": 2,
+  "op": "add",
+  "name": "Add integers, different signs",
+  "line": "One negative, one positive: subtract the sizes, the larger size gives the sign, like −52 + 18.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 1,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   },
+   {
+    "role": "addend",
+    "min": 1,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   }
+  ],
+  "constraints": {
+   "signs": "different",
+   "result": {
+    "nonZero": true
+   },
+   "tradeShare": 0.5
+  },
+  "maxColumns": 4,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": true,
+  "budgetClass": "sign",
+  "syllabusNote": "Spec path G7-8 item 1 ('add integers first'); MOE G2/G3 Mathematics Syllabuses 2020, Sec One N1 1.3 (integers and their four operations). Child picks the sign of the result."
+ },
+ {
+  "id": "g7.add.int.any3d",
+  "grade": "7",
+  "order": 3,
+  "op": "add",
+  "name": "Add integers, any signs, three digits",
+  "line": "A mix of same and different signs, like 307 + (−548).",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 1,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   },
+   {
+    "role": "addend",
+    "min": 1,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   }
+  ],
+  "constraints": {
+   "signs": "any",
+   "result": {
+    "nonZero": true
+   },
+   "tradeShare": 0.5
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": true,
+  "budgetClass": "sign",
+  "syllabusNote": "Spec path G7-8 item 1 ('add integers first'); MOE G2/G3 Mathematics Syllabuses 2020, Sec One N1 1.3 (integers and their four operations). Child picks the sign of the result."
+ },
+ {
+  "id": "g7.sub.int.neg",
+  "grade": "7",
+  "order": 4,
+  "op": "sub",
+  "name": "Subtract a negative",
+  "line": "Taking away a negative adds its size, like 15 − (−8) or −20 − (−7).",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 1,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   },
+   {
+    "role": "subtrahend",
+    "min": 1,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   }
+  ],
+  "constraints": {
+   "signs": "second-negative",
+   "result": {
+    "nonZero": true
+   },
+   "tradeShare": 0.5
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": true,
+  "budgetClass": "sign",
+  "syllabusNote": "Spec path G7-8 item 2 ('then subtract integers', added Nov 21 2026); MOE G2/G3 Mathematics Syllabuses 2020, Sec One N1 1.3 (integers and their four operations). This goes past the spec's original grade 7-8 list (which named adding integers only), by Daylan's choice on Nov 21 2026. Child picks the sign of the result."
+ },
+ {
+  "id": "g7.sub.int.any",
+  "grade": "7",
+  "order": 5,
+  "op": "sub",
+  "name": "Subtract integers, any signs",
+  "line": "A mix of signs, like −12 − 30 or 45 − (−17).",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 1,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   },
+   {
+    "role": "subtrahend",
+    "min": 1,
+    "max": 99,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   }
+  ],
+  "constraints": {
+   "signs": "any",
+   "result": {
+    "nonZero": true
+   },
+   "tradeShare": 0.5
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": true,
+  "budgetClass": "sign",
+  "syllabusNote": "Spec path G7-8 item 2 ('then subtract integers', added Nov 21 2026); MOE G2/G3 Mathematics Syllabuses 2020, Sec One N1 1.3 (integers and their four operations). This goes past the spec's original grade 7-8 list (which named adding integers only), by Daylan's choice on Nov 21 2026. Child picks the sign of the result."
+ },
+ {
+  "id": "g7.sub.int.any3d",
+  "grade": "7",
+  "order": 6,
+  "op": "sub",
+  "name": "Subtract integers, any signs, three digits",
+  "line": "A mix of signs, like −312 − 450 or 607 − (−95).",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 1,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   },
+   {
+    "role": "subtrahend",
+    "min": 1,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   }
+  ],
+  "constraints": {
+   "signs": "any",
+   "result": {
+    "nonZero": true
+   },
+   "tradeShare": 0.5
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": true,
+  "budgetClass": "sign",
+  "syllabusNote": "Spec path G7-8 item 2 ('then subtract integers', added Nov 21 2026); MOE G2/G3 Mathematics Syllabuses 2020, Sec One N1 1.3 (integers and their four operations). This goes past the spec's original grade 7-8 list (which named adding integers only), by Daylan's choice on Nov 21 2026. Child picks the sign of the result."
+ },
+ {
+  "id": "g7.add.dec2",
+  "grade": "7",
+  "order": 7,
+  "op": "add",
+  "name": "Add decimals",
+  "line": "Tenths and hundredths lined up on the point, like 36.7 + 8.45.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "anyDecimal": true,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G7-8 item 3 (review decimals and long division); MOE Primary Mathematics Syllabus 2021 P4 Decimals 2.1 (up to 2 decimal places)."
+ },
+ {
+  "id": "g7.sub.dec2",
+  "grade": "7",
+  "order": 8,
+  "op": "sub",
+  "name": "Subtract decimals",
+  "line": "Tenths and hundredths, blank places count as zero, like 42.3 − 17.85.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 0.2,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 0.01
+   },
+   "anyDecimal": true,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G7-8 item 3 (review decimals and long division); MOE Primary Mathematics Syllabus 2021 P4 Decimals 2.1."
+ },
+ {
+  "id": "g7.add.dec3",
+  "grade": "7",
+  "order": 9,
+  "op": "add",
+  "name": "Add with thousandths",
+  "line": "Decimals with up to three places, like 4.275 + 0.68.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "max": 19.998
+   },
+   "someScale": 3,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G7-8 item 3 (review decimals and long division) ('some thousandths'). Past the syllabus: the 2021 syllabus lists thousandths for place value (P4 Decimals 1.1) but adds and subtracts to 2 places. Default kept: Daylan left open question 3 unanswered, Nov 21 2026."
+ },
+ {
+  "id": "g7.sub.dec3",
+  "grade": "7",
+  "order": 10,
+  "op": "sub",
+  "name": "Subtract with thousandths",
+  "line": "Decimals with up to three places, like 6.4 − 2.375.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 0.002,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 0.001
+   },
+   "someScale": 3,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G7-8 item 3 (review decimals and long division) ('some thousandths'). Default kept (open question 3 unanswered, Nov 21 2026)."
+ },
+ {
+  "id": "g7.mul.dec1d",
+  "grade": "7",
+  "order": 11,
+  "op": "mul",
+  "name": "Multiply a decimal by one digit",
+  "line": "Tenths or hundredths times a whole digit, like 23.46 × 7.",
+  "operands": [
+   {
+    "role": "factor",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "multiplier",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "tradeShare": 0.8
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G7-8 item 3 (review decimals and long division); MOE Primary Mathematics Syllabus 2021 P4 Decimals 3.1 (up to 2 decimal places by a 1-digit whole number). Decimal × whole only. Default kept: open question 4 unanswered, Nov 21 2026."
+ },
+ {
+  "id": "g7.div.long4d1d",
+  "grade": "7",
+  "order": 12,
+  "op": "div",
+  "name": "Long division, four digits",
+  "line": "Up to four digits divided by one digit, like 5,738 ÷ 6.",
+  "operands": [
+   {
+    "role": "dividend",
+    "min": 100,
+    "max": 9999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "divisor",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "quotientMinDigits": 2,
+   "remainderShare": 0.5,
+   "tradeShare": 0.8
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "mixed",
+  "signed": false,
+  "budgetClass": "longdiv",
+  "syllabusNote": "Spec path G7-8 item 3 (review decimals and long division); MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 3.2 (up to 4 digits by 1 digit)."
+ },
+ {
+  "id": "g7.div.long2d",
+  "grade": "7",
+  "order": 13,
+  "op": "div",
+  "name": "Long division by a two-digit number",
+  "line": "Three digits divided by 11 to 19, like 684 ÷ 14.",
+  "operands": [
+   {
+    "role": "dividend",
+    "min": 110,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "divisor",
+    "min": 11,
+    "max": 19,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "quotientMinDigits": 1,
+   "remainderShare": 0.5
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "mixed",
+  "signed": false,
+  "budgetClass": "longdiv",
+  "syllabusNote": "Spec path G7-8 item 3 (review decimals and long division) ('sometimes by a two-digit divisor'). Past the syllabus: the 2021 syllabus divides by 1 digit only at P4 (Whole Numbers 3.2); range 11-19 is ours. Default kept: open question 5 unanswered, Nov 21 2026."
+ },
+ {
+  "id": "g8.add.int.same3d",
+  "grade": "8",
+  "order": 1,
+  "op": "add",
+  "name": "Add integers, same signs, three digits",
+  "line": "Both negative: add the sizes, keep the minus sign, like −34 + (−25).",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 1,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   },
+   {
+    "role": "addend",
+    "min": 1,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   }
+  ],
+  "constraints": {
+   "signs": "same-negative",
+   "result": {
+    "nonZero": true
+   },
+   "tradeShare": 0.5
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": true,
+  "budgetClass": "sign",
+  "syllabusNote": "Spec path G7-8 item 1 ('add integers first'); MOE G2/G3 Mathematics Syllabuses 2020, Sec One N1 1.3 (integers and their four operations). Child picks the sign of the result."
+ },
+ {
+  "id": "g8.add.int.different3d",
+  "grade": "8",
+  "order": 2,
+  "op": "add",
+  "name": "Add integers, different signs, three digits",
+  "line": "One negative, one positive: subtract the sizes, the larger size gives the sign, like −52 + 18.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 1,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   },
+   {
+    "role": "addend",
+    "min": 1,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   }
+  ],
+  "constraints": {
+   "signs": "different",
+   "result": {
+    "nonZero": true
+   },
+   "tradeShare": 0.5
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": true,
+  "budgetClass": "sign",
+  "syllabusNote": "Spec path G7-8 item 1 ('add integers first'); MOE G2/G3 Mathematics Syllabuses 2020, Sec One N1 1.3 (integers and their four operations). Child picks the sign of the result."
+ },
+ {
+  "id": "g8.sub.int.neg3d",
+  "grade": "8",
+  "order": 3,
+  "op": "sub",
+  "name": "Subtract a negative, three digits",
+  "line": "Taking away a negative adds its size, like 415 − (−286) or −730 − (−58).",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 1,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   },
+   {
+    "role": "subtrahend",
+    "min": 1,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   }
+  ],
+  "constraints": {
+   "signs": "second-negative",
+   "result": {
+    "nonZero": true
+   },
+   "tradeShare": 0.5
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": true,
+  "budgetClass": "sign",
+  "syllabusNote": "Spec path G7-8 item 2 ('then subtract integers', added Nov 21 2026); MOE G2/G3 Mathematics Syllabuses 2020, Sec One N1 1.3 (integers and their four operations). This goes past the spec's original grade 7-8 list (which named adding integers only), by Daylan's choice on Nov 21 2026. Child picks the sign of the result."
+ },
+ {
+  "id": "g8.sub.int.any3d",
+  "grade": "8",
+  "order": 4,
+  "op": "sub",
+  "name": "Subtract integers, any signs, three digits",
+  "line": "A mix of signs, like −312 − 450 or 607 − (−95).",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 1,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   },
+   {
+    "role": "subtrahend",
+    "min": 1,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "any"
+   }
+  ],
+  "constraints": {
+   "signs": "any",
+   "result": {
+    "nonZero": true
+   },
+   "tradeShare": 0.5
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": true,
+  "budgetClass": "sign",
+  "syllabusNote": "Spec path G7-8 item 2 ('then subtract integers', added Nov 21 2026); MOE G2/G3 Mathematics Syllabuses 2020, Sec One N1 1.3 (integers and their four operations). This goes past the spec's original grade 7-8 list (which named adding integers only), by Daylan's choice on Nov 21 2026. Child picks the sign of the result."
+ },
+ {
+  "id": "g8.add.dec2",
+  "grade": "8",
+  "order": 5,
+  "op": "add",
+  "name": "Add decimals",
+  "line": "Tenths and hundredths lined up on the point, like 36.7 + 8.45.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "anyDecimal": true,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G7-8 item 3 (review decimals and long division); MOE Primary Mathematics Syllabus 2021 P4 Decimals 2.1 (up to 2 decimal places)."
+ },
+ {
+  "id": "g8.sub.dec2",
+  "grade": "8",
+  "order": 6,
+  "op": "sub",
+  "name": "Subtract decimals",
+  "line": "Tenths and hundredths, blank places count as zero, like 42.3 − 17.85.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 0.2,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     0,
+     1,
+     2
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 0.01
+   },
+   "anyDecimal": true,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G7-8 item 3 (review decimals and long division); MOE Primary Mathematics Syllabus 2021 P4 Decimals 2.1."
+ },
+ {
+  "id": "g8.add.dec3",
+  "grade": "8",
+  "order": 7,
+  "op": "add",
+  "name": "Add with thousandths",
+  "line": "Decimals with up to three places, like 4.275 + 0.68.",
+  "operands": [
+   {
+    "role": "addend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "addend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "max": 19.998
+   },
+   "someScale": 3,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G7-8 item 3 (review decimals and long division) ('some thousandths'). Past the syllabus: the 2021 syllabus lists thousandths for place value (P4 Decimals 1.1) but adds and subtracts to 2 places. Default kept: Daylan left open question 3 unanswered, Nov 21 2026."
+ },
+ {
+  "id": "g8.sub.dec3",
+  "grade": "8",
+  "order": 8,
+  "op": "sub",
+  "name": "Subtract with thousandths",
+  "line": "Decimals with up to three places, like 6.4 − 2.375.",
+  "operands": [
+   {
+    "role": "minuend",
+    "min": 0.002,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "subtrahend",
+    "min": 0.001,
+    "max": 9.999,
+    "scales": [
+     1,
+     2,
+     3
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "result": {
+    "min": 0.001
+   },
+   "someScale": 3,
+   "tradeShare": 0.7
+  },
+  "maxColumns": 5,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G7-8 item 3 (review decimals and long division) ('some thousandths'). Default kept (open question 3 unanswered, Nov 21 2026)."
+ },
+ {
+  "id": "g8.mul.dec1d",
+  "grade": "8",
+  "order": 9,
+  "op": "mul",
+  "name": "Multiply a decimal by one digit",
+  "line": "Tenths or hundredths times a whole digit, like 23.46 × 7.",
+  "operands": [
+   {
+    "role": "factor",
+    "min": 0.1,
+    "max": 99.99,
+    "scales": [
+     1,
+     2
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "multiplier",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "tradeShare": 0.8
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "none",
+  "signed": false,
+  "budgetClass": "regroup",
+  "syllabusNote": "Spec path G7-8 item 3 (review decimals and long division); MOE Primary Mathematics Syllabus 2021 P4 Decimals 3.1 (up to 2 decimal places by a 1-digit whole number). Decimal × whole only. Default kept: open question 4 unanswered, Nov 21 2026."
+ },
+ {
+  "id": "g8.div.long4d1d",
+  "grade": "8",
+  "order": 10,
+  "op": "div",
+  "name": "Long division, four digits",
+  "line": "Up to four digits divided by one digit, like 5,738 ÷ 6.",
+  "operands": [
+   {
+    "role": "dividend",
+    "min": 100,
+    "max": 9999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "divisor",
+    "min": 2,
+    "max": 9,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "quotientMinDigits": 2,
+   "remainderShare": 0.5,
+   "tradeShare": 0.8
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "mixed",
+  "signed": false,
+  "budgetClass": "longdiv",
+  "syllabusNote": "Spec path G7-8 item 3 (review decimals and long division); MOE Primary Mathematics Syllabus 2021 P4 Whole Numbers 3.2 (up to 4 digits by 1 digit)."
+ },
+ {
+  "id": "g8.div.long2d",
+  "grade": "8",
+  "order": 11,
+  "op": "div",
+  "name": "Long division by a two-digit number",
+  "line": "Three digits divided by 11 to 19, like 684 ÷ 14.",
+  "operands": [
+   {
+    "role": "dividend",
+    "min": 110,
+    "max": 999,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   },
+   {
+    "role": "divisor",
+    "min": 11,
+    "max": 19,
+    "scales": [
+     0
+    ],
+    "sign": "pos"
+   }
+  ],
+  "constraints": {
+   "quotientMinDigits": 1,
+   "remainderShare": 0.5
+  },
+  "maxColumns": 6,
+  "isFact": false,
+  "needsTrade": "mixed",
+  "needsRemainder": "mixed",
+  "signed": false,
+  "budgetClass": "longdiv",
+  "syllabusNote": "Spec path G7-8 item 3 (review decimals and long division) ('sometimes by a two-digit divisor'). Past the syllabus: the 2021 syllabus divides by 1 digit only at P4 (Whole Numbers 3.2); range 11-19 is ours. Default kept: open question 5 unanswered, Nov 21 2026."
+ }
+]

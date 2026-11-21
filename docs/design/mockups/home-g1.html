@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Lumen mockup</title>
+<!-- MOCKUP. Every name, number and score on this page is EXAMPLE DATA (learner "Maya", grade 3 unless noted). -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="lumen.css">
+</head><body>
+<header class="page"><div class="topbar">
+  <a class="wordmark" href="home.html">Lumen</a>
+  <div class="switch" role="group" aria-label="View"><a class="seg" href="home.html" aria-pressed="true">Student</a><a class="seg" href="pin-enter.html" aria-pressed="false">Family</a></div>
+</div></header>
+<main class="page">
+<div class="home">
+  <section aria-label="Today">
+    <h1 class="greeting">Good morning, Leo.</h1>
+    <p class="learner-line">Grade 1 · <a href="#" aria-expanded="false">Switch learner <span aria-hidden="true">▾</span></a></p>
+    <div class="stats">
+      <div class="stat"><span class="stat-num">2<small>days</small></span><span class="stat-label">Day streak</span></div>
+      <div class="stat"><span class="stat-num">6</span><span class="stat-label">Best correct run</span></div>
+      <div class="stat"><span class="stat-num">8<small>/ 8</small></span><span class="stat-label">Last score</span></div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary btn-block" href="practice-a-addition.html">Start practice</a>
+      <a class="btn btn-secondary btn-block" href="paper.html">Paper set</a>
+    </div>
+    <p class="set-line">Addition, subtraction and multiplication · 12 problems · untimed · <a href="pin-enter.html">Change</a></p>
+  </section>
+  <section aria-labelledby="path-h">
+    <div class="path-head">
+      <h2 id="path-h">Grade 1 path</h2>
+      <p>The Singapore primary syllabus decides the order. The problems are original. Tap a row to practice only that skill.</p>
+      <p class="caption">Mastered: last 10 right, each in time.</p>
+    </div>
+    <ol class="path">
+<li><a href="practice-a-addition.html">
+  <span class="step num">1</span>
+  <span><span class="skill-name">Add within 20</span><span class="skill-line">Two numbers with a total of 20 or less, like 8 + 5.</span></span>
+  <span class="meta"><span class="early">Early</span><span class="chev" aria-hidden="true">›</span></span>
+</a></li>
+<li><a href="practice-a-addition.html">
+  <span class="step num">2</span>
+  <span><span class="skill-name">Subtract within 20</span><span class="skill-line">Take away from 20 or less, like 13 − 6.</span></span>
+  <span class="meta"><span class="early">Early</span><span class="chev" aria-hidden="true">›</span></span>
+</a></li>
+<li><a href="practice-a-addition.html">
+  <span class="step num">3</span>
+  <span><span class="skill-name">Two-digit plus ones</span><span class="skill-line">A two-digit number plus a one-digit number, no carrying, like 42 + 5.</span></span>
+  <span class="meta"><span class="early">Early</span><span class="chev" aria-hidden="true">›</span></span>
+</a></li>
+<li><a href="practice-a-addition.html">
+  <span class="step num">4</span>
+  <span><span class="skill-name">Two-digit minus ones</span><span class="skill-line">A two-digit number minus a one-digit number, no trading, like 47 − 3.</span></span>
+  <span class="meta"><span class="early">Early</span><span class="chev" aria-hidden="true">›</span></span>
+</a></li>
+<li><a href="practice-a-addition.html">
+  <span class="step num">5</span>
+  <span><span class="skill-name">Add within 100</span><span class="skill-line">Two-digit adding up to 100, often with a carry, like 38 + 47.</span></span>
+  <span class="meta"><span class="early">Early</span><span class="chev" aria-hidden="true">›</span></span>
+</a></li>
+<li><a href="practice-a-addition.html">
+  <span class="step num">6</span>
+  <span><span class="skill-name">Subtract within 100</span><span class="skill-line">Two-digit subtracting within 100, often with a trade, like 62 − 27.</span></span>
+  <span class="meta"><span class="early">Early</span><span class="chev" aria-hidden="true">›</span></span>
+</a></li>
+<li><a href="practice-a-addition.html">
+  <span class="step num">7</span>
+  <span><span class="skill-name">Multiply within 40</span><span class="skill-line">Two small numbers with a product of 40 or less, like 4 × 6.</span></span>
+  <span class="meta"><span class="early">Early</span><span class="chev" aria-hidden="true">›</span></span>
+</a></li>
+    </ol>
+  </section>
+</div>
+<p class="caption mock-note">Mockup · example data · example learner Leo, grade 1. The path has the seven grade 1 skills and no division (Daylan, Nov 21). Start practice and the set line offer addition, subtraction and multiplication only. Mastered: last 10 right, each in time (same rule when untimed). Skill names and lines read from product/skills.json at build time.</p>
+</main>
+</body></html>

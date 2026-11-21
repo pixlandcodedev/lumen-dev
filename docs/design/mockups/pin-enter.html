@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family · Lumen mockup</title>
+<!-- MOCKUP. Every name, number and score on this page is EXAMPLE DATA (learner "Maya", grade 3 unless noted). -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="lumen.css">
+</head><body>
+<header class="page"><div class="topbar">
+  <a class="back" href="home.html"><span aria-hidden="true">×</span> Back to Student</a>
+  <span class="topbar-title">Family</span><span class="clock-spacer"></span>
+</div></header>
+<main class="page pin">
+  <h1 class="setup-title">Enter the parent PIN</h1>
+  <p class="setup-sub">The Family view is for grown-ups.</p>
+  <div class="pin-dots" role="img" aria-label="1 of 4 digits entered"><span class="pin-box filled"></span><span class="pin-box next"></span><span class="pin-box"></span><span class="pin-box"></span></div>
+  <div class="pin-msg" role="status" aria-live="polite"></div>
+  <div class="keypad" role="group" aria-label="PIN digits">
+  <button class="key">1</button><button class="key">2</button><button class="key">3</button>
+  <button class="key">4</button><button class="key">5</button><button class="key">6</button>
+  <button class="key">7</button><button class="key">8</button><button class="key">9</button>
+  <button class="key blank" tabindex="-1" aria-hidden="true"></button><button class="key">0</button><button class="key word">Erase</button>
+</div>
+  <a class="btn btn-quiet pin-forgot-link" href="pin-recover.html">Forgot PIN?</a>
+  
+  <p class="caption mock-note">Mockup · example data · asked every time Family opens. The fourth digit submits: right PIN opens Family; wrong PIN goes back to the Student view with “That PIN is not right.” Family locks again on switching to Student, on reload or reopening, and after 5 minutes hidden or idle.</p>
+</main></body></html>

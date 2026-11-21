@@ -1,0 +1,670 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lumen.record.v1",
+  "title": "Lumen local record, version 1",
+  "description": "Stored as one JSON string in localStorage key 'lumen.v1'. See data-model.md.",
+  "type": "object",
+  "required": [
+    "version",
+    "createdAt",
+    "updatedAt",
+    "device",
+    "parentLock",
+    "learners"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "createdAt": {
+      "$ref": "#/$defs/time"
+    },
+    "updatedAt": {
+      "$ref": "#/$defs/time"
+    },
+    "device": {
+      "type": "object",
+      "required": [
+        "activeLearnerId"
+      ],
+      "additionalProperties": false,
+      "description": "The Student/Family view is not stored; the app always opens in Student view.",
+      "properties": {
+        "activeLearnerId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "learners": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/learner"
+      }
+    },
+    "parentLock": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/parentLock"
+        }
+      ],
+      "description": "null only before first-run PIN setup. See pin.md."
+    }
+  },
+  "$defs": {
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "op": {
+      "enum": [
+        "add",
+        "sub",
+        "mul",
+        "div"
+      ]
+    },
+    "learner": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "grade",
+        "ops",
+        "timed",
+        "setSize",
+        "createdAt",
+        "counters",
+        "practiceDays",
+        "lastScore",
+        "marks",
+        "skillRecent",
+        "misses",
+        "sessions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "grade": {
+          "enum": [
+            "K",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ]
+        },
+        "ops": {
+          "type": "object",
+          "required": [
+            "add",
+            "sub",
+            "mul",
+            "div"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "add": {
+              "type": "boolean"
+            },
+            "sub": {
+              "type": "boolean"
+            },
+            "mul": {
+              "type": "boolean"
+            },
+            "div": {
+              "type": "boolean"
+            }
+          },
+          "anyOf": [
+            {
+              "properties": {
+                "add": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "sub": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "mul": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "div": {
+                  "const": true
+                }
+              }
+            }
+          ]
+        },
+        "timed": {
+          "type": "boolean"
+        },
+        "setSize": {
+          "enum": [
+            8,
+            12,
+            20
+          ]
+        },
+        "createdAt": {
+          "$ref": "#/$defs/time"
+        },
+        "counters": {
+          "type": "object",
+          "required": [
+            "finishedSets",
+            "currentRun",
+            "bestRun",
+            "tradeCorrect",
+            "factCorrect"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "finishedSets": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "currentRun": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "bestRun": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tradeCorrect": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "factCorrect": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "practiceDays": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/date"
+          },
+          "uniqueItems": true
+        },
+        "lastScore": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "correct",
+                "total",
+                "sessionId"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "correct": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "total": {
+                  "enum": [
+                    8,
+                    12,
+                    20
+                  ]
+                },
+                "sessionId": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "marks": {
+          "type": "array",
+          "maxItems": 7,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "earnedAt",
+              "sessionId"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "enum": [
+                  "first-set",
+                  "perfect-set",
+                  "fluent-set",
+                  "three-days",
+                  "five-days",
+                  "fifteen-trades",
+                  "twenty-facts"
+                ]
+              },
+              "earnedAt": {
+                "$ref": "#/$defs/time"
+              },
+              "sessionId": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "skillRecent": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/$defs/attemptLite"
+            }
+          }
+        },
+        "misses": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "required": [
+              "problem",
+              "skillId",
+              "op",
+              "at",
+              "localDate"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "problem": {
+                "type": "string"
+              },
+              "skillId": {
+                "type": "string"
+              },
+              "op": {
+                "$ref": "#/$defs/op"
+              },
+              "at": {
+                "$ref": "#/$defs/time"
+              },
+              "localDate": {
+                "$ref": "#/$defs/date"
+              }
+            }
+          }
+        },
+        "sessions": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "$ref": "#/$defs/session"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "grade": {
+                "const": "K"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ops": {
+                "properties": {
+                  "mul": {
+                    "const": false
+                  },
+                  "div": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "grade": {
+                "const": "1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ops": {
+                "properties": {
+                  "div": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "session": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "skillIds",
+        "seed",
+        "setSize",
+        "timed",
+        "startedAt",
+        "endedAt",
+        "localDate",
+        "finished",
+        "score",
+        "medianSeconds",
+        "medianRatio",
+        "mastered",
+        "fluent",
+        "newMarks",
+        "attempts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "start",
+            "skill",
+            "misses"
+          ]
+        },
+        "skillIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "setSize": {
+          "enum": [
+            8,
+            12,
+            20
+          ]
+        },
+        "timed": {
+          "type": "boolean"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/time"
+        },
+        "endedAt": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/time"
+            }
+          ]
+        },
+        "localDate": {
+          "$ref": "#/$defs/date"
+        },
+        "finished": {
+          "type": "boolean"
+        },
+        "score": {
+          "type": "object",
+          "required": [
+            "correct",
+            "total"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "correct": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            }
+          }
+        },
+        "medianSeconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "medianRatio": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "mastered": {
+          "type": "boolean"
+        },
+        "fluent": {
+          "type": "boolean"
+        },
+        "newMarks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "attempts": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/attempt"
+          }
+        }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "required": [
+        "op",
+        "skillId",
+        "problem",
+        "correct",
+        "seconds",
+        "neededTrade",
+        "isFact",
+        "at",
+        "localDate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "$ref": "#/$defs/op"
+        },
+        "skillId": {
+          "type": "string",
+          "pattern": "^(k|g[1-8])\\."
+        },
+        "problem": {
+          "type": "string",
+          "minLength": 3
+        },
+        "correct": {
+          "type": "boolean"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "neededTrade": {
+          "type": "boolean"
+        },
+        "isFact": {
+          "type": "boolean"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "localDate": {
+          "$ref": "#/$defs/date"
+        }
+      }
+    },
+    "attemptLite": {
+      "type": "object",
+      "required": [
+        "correct",
+        "seconds",
+        "timed",
+        "ratio",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "correct": {
+          "type": "boolean"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "timed": {
+          "type": "boolean"
+        },
+        "ratio": {
+          "type": "number",
+          "minimum": 0
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        }
+      }
+    },
+    "parentLock": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "PIN and recovery code are stored only as salted PBKDF2 hashes. No plain-text PIN or code field may exist.",
+      "required": [
+        "kdf",
+        "pinSalt",
+        "pinHash",
+        "recoverySalt",
+        "recoveryHash",
+        "pinSetAt",
+        "recoverySetAt",
+        "failedTries",
+        "waitUntil",
+        "failedSinceOpen"
+      ],
+      "properties": {
+        "kdf": {
+          "type": "object",
+          "required": [
+            "name",
+            "iterations"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "const": "PBKDF2-SHA-256"
+            },
+            "iterations": {
+              "type": "integer",
+              "minimum": 100000
+            }
+          }
+        },
+        "pinSalt": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+        },
+        "pinHash": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+        },
+        "recoverySalt": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+        },
+        "recoveryHash": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+        },
+        "pinSetAt": {
+          "$ref": "#/$defs/time"
+        },
+        "recoverySetAt": {
+          "$ref": "#/$defs/time"
+        },
+        "failedTries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "waitUntil": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/time"
+            }
+          ]
+        },
+        "failedSinceOpen": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

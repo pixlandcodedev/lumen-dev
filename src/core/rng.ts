@@ -1,35 +1,37 @@
-/** Seeded 32-bit generator. Draws use integers only; it never produces an answer. */
+/** Seeded integer generator. Chance checks use integer thresholds, not floating answers. */
 
 export interface Rng {
-  /** Inclusive. */
+  next(): number
   int(min: number, max: number): number
-  bit(): number
+  /** True with probability p, p in 0..1, compared in ten-thousandths. */
+  chance(p: number): boolean
+  pick<T>(items: readonly T[]): T
 }
 
 export function rngFromSeed(seed: number): Rng {
   let state = seed >>> 0
-  if (state === 0) {
-    state = 0x6d2b79f5
-  }
-
+  if (state === 0) state = 0x6d2b79f5
   const next = (): number => {
     state ^= state << 13
     state ^= state >>> 17
     state ^= state << 5
-    state >>>= 0
-    return state
+    return state >>> 0
   }
-
   return {
+    next,
     int(min: number, max: number): number {
-      if (!Number.isInteger(min) || !Number.isInteger(max) || max < min) {
-        throw new Error(`rng.int expected an integer range, received ${min}..${max}`)
-      }
       const span = max - min + 1
+      if (span <= 0) throw new Error(`empty range ${min}..${max}`)
       return min + (next() % span)
     },
-    bit(): number {
-      return next() & 1
+    chance(p: number): boolean {
+      const threshold = Math.round(p * 10000)
+      return next() % 10000 < threshold
+    },
+    pick<T>(items: readonly T[]): T {
+      const item = items[next() % items.length]
+      if (item === undefined) throw new Error('empty pick')
+      return item
     },
   }
 }

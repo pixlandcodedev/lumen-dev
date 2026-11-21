@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>States · Lumen mockup</title>
+<!-- MOCKUP. Every name, number and score on this page is EXAMPLE DATA (learner "Maya", grade 3 unless noted). -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="lumen.css">
+</head><body>
+<header class="page"><div class="topbar">
+  <a class="wordmark" href="home.html">Lumen</a>
+  <div class="switch" role="group" aria-label="View"><a class="seg" href="home.html" aria-pressed="true">Student</a><a class="seg" href="pin-enter.html" aria-pressed="false">Family</a></div>
+</div></header>
+<main class="page states">
+<h1 class="greeting">Control states</h1>
+<section><h2 class="sec-h">Student / Family switch</h2>
+  <div class="st-row"><div class="switch"><a class="seg" aria-pressed="true">Student</a><a class="seg" aria-pressed="false">Family</a></div><span class="caption">Student selected (default on open)</span></div>
+  <div class="st-row"><div class="switch"><a class="seg" aria-pressed="false">Student</a><a class="seg" aria-pressed="true">Family</a></div><span class="caption">Family selected</span></div>
+  <div class="st-row"><div class="switch"><a class="seg focus" aria-pressed="true">Student</a><a class="seg" aria-pressed="false">Family</a></div><span class="caption">Keyboard focus: 2px ink ring</span></div>
+</section>
+<section><h2 class="sec-h">Learner switcher</h2>
+  <div class="st-row"><p class="learner-line">Grade 3 · <a href="#">Switch learner <span aria-hidden="true">▾</span></a></p><span class="caption">Closed</span></div>
+  <div class="st-col"><div class="learner-menu" role="dialog" aria-label="Choose learner">
+  <p class="eyebrow">Who is practicing?</p>
+  <ul><li><a class="learner-opt" href="home.html" aria-current="true">
+      <span class="lo-name">Maya</span><span class="lo-grade">Grade 3</span><span class="lo-tick" aria-hidden="true">✓</span></a></li><li><a class="learner-opt" href="home.html" aria-current="false">
+      <span class="lo-name">Theo</span><span class="lo-grade">Grade 2</span><span class="lo-tick" aria-hidden="true"></span></a></li><li><a class="learner-opt" href="home.html" aria-current="false">
+      <span class="lo-name">Iris</span><span class="lo-grade">Grade 7</span><span class="lo-tick" aria-hidden="true"></span></a></li></ul>
+  <p class="caption">Add or remove learners in the Family view.</p>
+</div><span class="caption">Open: current learner ticked; each row is a 52px target</span></div>
+</section>
+<section><h2 class="sec-h">Toggles and choices</h2>
+  <div class="st-row"><span class="toggle" role="switch" aria-checked="true"><i></i></span><span class="caption">On: ink track</span>
+  <span class="toggle" role="switch" aria-checked="false"><i></i></span><span class="caption">Off: outlined</span></div>
+  <div class="st-row"><div class="segmented"><button class="seg-btn" aria-checked="false">8</button><button class="seg-btn" aria-checked="true">12</button><button class="seg-btn" aria-checked="false">20</button></div></div>
+  <div class="st-row"><div class="chips mini"><button class="chip" aria-checked="false">K</button><button class="chip" aria-checked="true">3</button></div><span class="caption">Grade chip, off / on</span></div>
+</section>
+<section><h2 class="sec-h">Buttons</h2>
+  <div class="st-row wrap"><a class="btn btn-primary">Main action</a><a class="btn btn-secondary">Secondary</a><a class="btn btn-quiet">Quiet</a><a class="btn btn-danger">Remove Theo</a></div>
+  <p class="caption">One green button per screen. Remove is solid ink, only inside its confirm.</p>
+</section>
+<p class="caption mock-note">Mockup · example data · component states for batch 2.</p>
+</main></body></html>

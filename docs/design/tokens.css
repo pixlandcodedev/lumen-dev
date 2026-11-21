@@ -1,0 +1,200 @@
+/* ==========================================================================
+   Lumen design tokens, batch 1
+   Source of truth: /workspace/lumen/SPEC.md
+   Mirror: tokens.json (keep the two in sync)
+
+   CONTRAST (WCAG 2.x relative luminance, measured against paper #f3f1ec)
+   --------------------------------------------------------------------------
+   token          hex       vs paper   use                               passes
+   --ink          #1c1a16   15.39:1    body text, digits, key rules       AAA
+   --ink-2        #4a463e    8.32:1    secondary text, "Not yet." state   AAA
+   --ink-3        #6b665c    5.06:1    captions, place labels, meta        AA (text)
+   --rule         #8c867b    3.20:1    answer-slot underline, input        AA non-text (>=3:1, 1.4.11)
+                                       borders, unfilled tracks edges
+   --rule-soft    #cfcac0    1.45:1    decorative hairlines ONLY           decorative, not meaningful
+   --track        #dcd7cc    1.27:1    bar track background ONLY           decorative; the fill carries meaning
+   --paper-2      #ebe8e1    1.08:1    active slot / key fill              surface
+   --green        #0f6b5c    5.68:1    main action button, mastered bar    AA text, AA non-text
+   Pairs:
+   white #fff on --green               6.41:1  (primary button label)      AA
+   white on --green-press #0b5a4d      8.13:1                               AAA
+   --paper on --ink                   15.39:1  (selected switch segment)    AAA
+   --ink-3 on --paper-2                4.66:1  (key captions)               AA
+   --ink-2 on --paper-2                7.67:1                               AAA
+   --green fill vs --track             4.46:1  (mastered bar vs its track)  >=3:1
+   --ink-3 fill vs --track             3.98:1  (in-progress bar vs track)   >=3:1
+
+   GREEN RULE: --green is used ONLY for (1) the single main action button on a
+   screen and (2) the fill of a mastered accuracy bar. Never for text, icons,
+   links, focus rings, success states, or "Correct.".
+   ========================================================================== */
+
+:root {
+  /* ---- color ---- */
+  --paper:        #f3f1ec;
+  --paper-2:      #ebe8e1;
+  --ink:          #1c1a16;
+  --ink-2:        #4a463e;
+  --ink-3:        #6b665c;
+  --rule:         #8c867b;
+  --rule-soft:    #cfcac0;
+  --track:        #dcd7cc;
+  --green:        #0f6b5c;
+  --green-press:  #0b5a4d;
+  --on-green:     #ffffff;
+
+  /* semantic aliases */
+  --text:            var(--ink);
+  --text-secondary:  var(--ink-2);
+  --text-meta:       var(--ink-3);
+  --state-correct:   var(--ink);    /* "Correct." is plain ink: no green, no checkmark */
+  --state-not-yet:   var(--ink-2);  /* "Not yet." is a calm ink tint: no red */
+  --bar-fill:        var(--ink-3);
+  --bar-fill-mastered: var(--green);
+  --focus-ring:      var(--ink);
+
+  /* ---- type ----
+     All families resolve to locally installed or system fonts; nothing loads
+     from the network at render time. */
+  --font-serif: "Source Serif 4", "Source Serif Pro", "Iowan Old Style", Charter, Georgia, "Times New Roman", serif;
+  --font-sans:  "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-digits: var(--font-sans); /* always with font-variant-numeric: tabular-nums lining-nums */
+
+  /* scale (phone first; larger steps at --bp-lg) */
+  --fs-caption: 0.8125rem;  /* 13 */
+  --fs-small:   0.9375rem;  /* 15 */
+  --fs-body:    1.0625rem;  /* 17 */
+  --fs-lead:    1.25rem;    /* 20 */
+  --fs-h3:      1.25rem;    /* 20, serif row titles */
+  --fs-h2:      1.625rem;   /* 26 */
+  --fs-h1:      2.25rem;    /* 36 */
+  --fs-verdict: 2.5rem;     /* 40, "Correct." / "Not yet." */
+  --fs-stat:    2rem;       /* 32 */
+  --fs-digit:   2.125rem;   /* 34, problem digits */
+  --fs-key:     1.5rem;     /* 24, keypad digits */
+
+  --lh-tight: 1.1;
+  --lh-title: 1.2;
+  --lh-body:  1.5;
+
+  --fw-regular: 400;
+  --fw-medium:  500;
+  --fw-semibold: 600;
+
+  --tracking-caps: 0.08em;
+
+  /* ---- spacing (4px base) ---- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --gutter: 20px;          /* page side padding, phone */
+  --measure: 34rem;        /* max text line */
+  --page-max: 1120px;
+
+  /* ---- radii (minimal) ---- */
+  --r-0: 0;
+  --r-1: 2px;
+  --r-2: 4px;
+
+  /* ---- rules ---- */
+  --hairline: 1px;         /* row dividers (rule-soft) */
+  --rule-w: 1px;           /* slot underline (rule) */
+  --line-answer: 2px;      /* the line under a stacked problem (ink) */
+  --bracket-w: 2px;        /* division bracket (ink) */
+  --bar-h: 3px;            /* accuracy bar */
+  --caret-h: 3px;          /* active slot caret (ink) */
+
+  /* ---- interaction ---- */
+  --tap: 44px;             /* minimum tap target, all interactive elements */
+  --btn-h: 52px;
+  --key-h: 56px;
+
+  /* ---- breakpoints (reference values; use literally in @media) ----
+     --bp-md: 640px   tablet / large phone landscape
+     --bp-lg: 1024px  laptop: two-column layouts */
+  --bp-md: 640px;
+  --bp-lg: 1024px;
+
+  /* ---- digit column grid ----
+     Every stacked problem is a CSS grid with fixed-width cells so digits sit
+     in true columns regardless of glyph width:
+       [sign] [digit x N int] [point] [digit x M dec]
+     N + M <= 6 (spec cap). Phone worst case:
+       34 + 6*46 + 14 = 324px  <  390 - 2*20 = 350px available. */
+  --cell-w: 46px;          /* >= --tap */
+  --cell-h: 58px;
+  --sign-w: 34px;
+  --pt-w:   14px;          /* decimal point column; 0 for whole-number problems */
+  --bracket-col: 18px;     /* long division bracket */
+  --max-cols: 6;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: 32px;
+    --cell-w: 56px;
+    --cell-h: 70px;
+    --sign-w: 40px;
+    --pt-w: 16px;
+    --fs-digit: 2.625rem;  /* 42 */
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 48px;
+    --fs-h1: 3rem;         /* 48 */
+    --fs-h2: 1.875rem;     /* 30 */
+    --fs-verdict: 3rem;
+    --fs-stat: 2.5rem;
+    --cell-w: 72px;
+    --cell-h: 88px;
+    --sign-w: 52px;
+    --pt-w: 20px;
+    --bracket-col: 24px;
+    --fs-digit: 3.5rem;    /* 56 */
+  }
+}
+
+/* ---- batch 2 additions ----
+   --band        #e9e5dc  walkthrough column band (ink tint ~7%). Decorative: the active
+                          column is also marked by a 3px ink tick (15.39:1), so the band
+                          never carries meaning alone. ink on band 13.82:1, ink-2 on band 7.47:1,
+                          ink-3 on band 4.54:1 (AA). Band vs paper 1.11:1 (decorative).
+   --sheet       #fbfaf7  paper-set page on screen (ink 16.65:1, ink-2 8.99:1, ink-3 5.47:1, green 6.14:1)
+   --scrim       ink at 0% (no modal scrims used in batch 2)
+   Danger action = solid ink (#1c1a16) with paper text, 15.39:1. Never red. */
+:root {
+  --band:  #e9e5dc;
+  --sheet: #fbfaf7;
+}
+/* very small phones (360): keep 6 columns + sign + point inside 320px */
+@media (max-width: 379px) {
+  :root { --gutter: 20px; --cell-w: 44px; --sign-w: 30px; --pt-w: 12px; --fs-digit: 2rem; }
+}
+
+/* ---- batch 3: scratch boxes ----
+   Interactive scratch outline uses --rule (3.20:1 vs paper), not --rule-soft (1.45:1).
+   Empty boxes are UI components (1.4.11), so the outline has to meet 3:1.
+   Paper writing guides, which are not tappable, may stay on --rule as well so they still read on the sheet.
+   --ink-2 on paper 8.32:1 (AAA); --ink-2 on --paper-2 7.67:1 (AAA). */
+:root {
+  --scratch-h: 44px;       /* row height = tap target */
+  --scratch-box: 28px;     /* visible box, centred in the cell */
+  --fs-scratch: 1.125rem;  /* 18, ink-2 */
+}
+@media (min-width: 640px) {
+  :root { --scratch-h: 48px; --scratch-box: 32px; --fs-scratch: 1.25rem; }
+}
+@media (min-width: 1024px) {
+  :root { --scratch-h: 52px; --scratch-box: 36px; --fs-scratch: 1.5rem; }
+}
+@media (max-width: 379px) {
+  :root { --scratch-h: 44px; --scratch-box: 26px; --fs-scratch: 1.0625rem; }
+}

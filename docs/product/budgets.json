@@ -1,0 +1,41 @@
+{
+  "status": "APPROVED by Daylan, Nov 21 2026, as starting guesses. Still to be tuned from real attempt times.",
+  "rule": "A timed set is fluent when it is mastered and the median of (seconds / budget) over its problems is 1.0 or less. budget = baseSeconds + perColumnSeconds × max(0, maxColumns − 3), using the skill's maxColumns. The same budget is used for skill mastery (mastery.md §2: each of the last 10 attempts must have seconds ≤ budget).",
+  "classes": {
+    "fact": {
+      "baseSeconds": 4,
+      "perColumnSeconds": 0,
+      "meaning": "One-step fact: add/subtract within 20, table facts, division facts."
+    },
+    "column": {
+      "baseSeconds": 8,
+      "perColumnSeconds": 3,
+      "meaning": "Several columns, never a trade."
+    },
+    "regroup": {
+      "baseSeconds": 12,
+      "perColumnSeconds": 4,
+      "meaning": "Column add, subtract or multiply-by-one-digit where carries or trades happen, including decimals."
+    },
+    "remainder": {
+      "baseSeconds": 8,
+      "perColumnSeconds": 0,
+      "meaning": "A table fact with a remainder: two answers, quotient and remainder."
+    },
+    "partial": {
+      "baseSeconds": 40,
+      "perColumnSeconds": 10,
+      "meaning": "Multiply by two digits: two partial products and their sum."
+    },
+    "longdiv": {
+      "baseSeconds": 30,
+      "perColumnSeconds": 8,
+      "meaning": "Long division with a bracket: several divide-multiply-subtract-bring-down steps."
+    },
+    "sign": {
+      "baseSeconds": 12,
+      "perColumnSeconds": 4,
+      "meaning": "Integer addition: choose add or subtract by the signs, work the columns, choose the sign."
+    }
+  }
+}

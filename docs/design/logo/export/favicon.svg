@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Lumen">
+  <title>Lumen</title>
+  <rect width="120" height="120" rx="27" fill="#f3f1ec"/>
+  <circle cx="60" cy="60" r="36" fill="none" stroke="#1c1a16" stroke-width="12"/><circle cx="60" cy="60" r="15" fill="#0f6b5c"/>
+</svg>

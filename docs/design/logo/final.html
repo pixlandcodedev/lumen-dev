@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumen · J4 · Point of light</title>
+<style>
+@font-face {
+  font-family: "Source Serif Pro";
+  src: url("file:///usr/share/fonts/truetype/sand-box/custom/Source Serif Pro/SourceSerifPro-Semibold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("file:///usr/share/fonts/truetype/sand-box/google/Inter/Inter-VariableFont_opsz,wght.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #f3f1ec; color: #1c1a16; }
+body {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.wrap { padding: 48px 56px 56px; width: 1280px; }
+h1 {
+  font-family: "Source Serif Pro", serif;
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 0 0 6px;
+}
+.sub { color: #4a463e; margin: 0 0 28px; font-size: 15px; max-width: 740px; }
+.swatches { display: flex; gap: 18px; margin: 0 0 28px; color: #4a463e; font-size: 12px; }
+.swatches i {
+  display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+  vertical-align: -1px; margin-right: 6px; box-shadow: inset 0 0 0 1px #cfcac0;
+}
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 56px;
+  min-height: 200px;
+  margin-bottom: 28px;
+  border-top: 1px solid #cfcac0;
+  padding-top: 28px;
+}
+.large svg, .lockup svg { display: block; }
+.lockup svg { height: 120px; width: auto; }
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  flex-wrap: nowrap;
+}
+.pixels { margin-top: 22px; align-items: flex-start; }
+figure { margin: 0; padding: 0; }
+figcaption {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #4a463e;
+  letter-spacing: 0.01em;
+}
+figure svg { display: block; }
+.hs {
+  width: 96px;
+  height: 116px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 14px;
+  gap: 6px;
+}
+.hs.light { background: #d8d3c8; }
+.hs.dark { background: #1c1a16; }
+.hs .app { width: 64px; height: 64px; }
+.hs .app svg { width: 64px; height: 64px; display: block; }
+.hs .lbl {
+  font-family: Inter, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+.hs.light .lbl { color: #1c1a16; }
+.hs.dark .lbl { color: #f3f1ec; }
+.px { display: block; image-rendering: auto; }
+.zoomimg {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  width: 128px;
+  height: 128px;
+}
+.mat {
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 128px;
+  background: #ebe8e1;
+  border-radius: 8px;
+}
+.zoom-placeholder { width: 128px; height: 128px; background: #ebe8e1; border-radius: 8px; }
+.notes {
+  border-top: 1px solid #cfcac0;
+  margin-top: 28px;
+  padding-top: 16px;
+  color: #4a463e;
+  font-size: 13px;
+  max-width: 760px;
+}
+.notes p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lumen · J4 · Point of light</h1>
+  <p class="sub">The chosen mark. A green point of light held in an ink ring.
+  Paper, ink, and one green. No mascots, no gradients, no sparkle.</p>
+  <div class="swatches">
+    <span><i style="background:#f3f1ec"></i>paper #f3f1ec</span>
+    <span><i style="background:#1c1a16"></i>ink #1c1a16</span>
+    <span><i style="background:#0f6b5c"></i>green #0f6b5c</span>
+  </div>
+  <div class="hero">
+    <div class="large"><svg width="200" height="200" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="60" cy="60" r="37" fill="none" stroke="#1c1a16" stroke-width="10"/><circle cx="60" cy="60" r="11" fill="#0f6b5c"/></svg></div>
+    <div class="lockup"><svg width="310.4" height="120" viewBox="0 0 310.4 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lumen"><g><circle cx="60" cy="60" r="37" fill="none" stroke="#1c1a16" stroke-width="10"/><circle cx="60" cy="60" r="11" fill="#0f6b5c"/></g><text x="116" y="79.43" font-family="Source Serif Pro, serif" font-weight="600" font-size="58" fill="#1c1a16">Lumen</text></svg></div>
+  </div>
+  <div class="row">
+    <figure><div class="hs light"><div class="app"><svg width="64" height="64" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="0.6" y="0.6" width="118.8" height="118.8" rx="27" fill="#f3f1ec" stroke="#cfcac0" stroke-width="1.2"/><circle cx="60" cy="60" r="37" fill="none" stroke="#1c1a16" stroke-width="10"/><circle cx="60" cy="60" r="11" fill="#0f6b5c"/></svg></div><div class="lbl">Lumen</div></div><figcaption>Home, paper</figcaption></figure>
+    <figure><div class="hs dark"><div class="app"><svg width="64" height="64" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#1c1a16"/><circle cx="60" cy="60" r="37" fill="none" stroke="#f3f1ec" stroke-width="10"/><circle cx="60" cy="60" r="11" fill="#f3f1ec"/></svg></div><div class="lbl">Lumen</div></div><figcaption>Home, dark</figcaption></figure>
+    <figure><svg width="96" height="96" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="0.6" y="0.6" width="118.8" height="118.8" rx="27" fill="#f3f1ec" stroke="#cfcac0" stroke-width="1.2"/><circle cx="60" cy="60" r="37" fill="none" stroke="#1c1a16" stroke-width="10"/><circle cx="60" cy="60" r="11" fill="#0f6b5c"/></svg><figcaption>Icon, paper</figcaption></figure>
+    <figure><svg width="96" height="96" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#1c1a16"/><circle cx="60" cy="60" r="37" fill="none" stroke="#f3f1ec" stroke-width="10"/><circle cx="60" cy="60" r="11" fill="#f3f1ec"/></svg><figcaption>Icon, dark — paper on ink, no green</figcaption></figure>
+  </div>
+  <div class="row pixels">
+    <figure class="sz"><div class="mat"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAERElEQVR4nKxWb0gbZxh/73KaS04j1FkN0g0TAyOtw7n5QaFKt7mWFZGVldpmLdQGQbcii7YD/dqxDT/VsYGiZuxTIwkVpNMutrh1dKyMTHR1amO3VnRGW1jz786Yu9uTvPZ6vVyirv4SyO993vd9fpfn3ud5Hyr05BFKQhQFlo2KvECSGoIkEEGgnUAURSSIgsCTGpLWMcTT7RT+4eMb3DpHZ9MafRZ6McQ34tFImKZpDZVwRW56j3EMk6vJelHvACqLYnJyOY4DtwkBiAw8O6PPRbsK0GA5FpxTXJSFyGxnz+PHj1ZWAkCMxqI9e/K3XE/Teo5jKXgtGSITj8eHr169cfOmz+cLBkOSPc9gqHij4q1Dh94/dkyj0ajupSgKBIjV5Qc6hlFdcefXO51dXUtLSyg9Xt6379JnlyorK1Vn2UiETJxINVz7/to5uz2zd8DDxcWmpnNjo2Oqs4SGpFTPu/cHb0f7BWlYXl7e0NBgNpWUWkph6L/n9y/cHx4enpqaQskwfuJwQKDq3q1T0VgLLNK0Tm6an58/caIRzhlKxrGtra2p6SxJkoqdgiAMDAz09HwFAijxSnVu95DZbJavSbwDhQAk5PEPjt+dmQEOTq+4rpQdOIDSY2p6+mTjSRAD/lpZmWvIpRBQPheEHnsHnD//cWbv2Glra4skdn3sumIBpRh7veOY7Ldam5ubn9ln//j6xxv3VleAW/YWfVT7dt2rm9otLS3e8fG52bnkdu/hI4flDp/7BxCfX27fxvyUzSbFfezu9Nnv+n978NcTloUvEBiCcdMFSZ5qbMT81s+3ElUvncDy8nIoFMbcZCqR7N/8NI5SIDeWmEyYQDKurq6lFQjJctVisUjcvxZAKZAb5U8TCgXTCmRrsyUejUbRtiEIz8KiqBzPCeTnvyTxP2dnJV5aUIhSIDfOPD14gIKCvWkF8vIMRqMR8zmZQGvNOygFcqMkUFhUmJPDpBUAVFdXY+JyDcViMcyP7C9znrG/+UpJnk4HXyAwBCOehWxyuz2Y19bUKhwqM9nn+91ms2Fut9vb2x1oK3R3dw8OOjH3eNxWq1WaUsnkiorXq6qqMIdSg8tZBkxOTjqd32Jec/Cg3DsGmbrn04sXs5JXEKSMzfZhX18fLjUKgLG3t/f06TM4s7RabceFjtRlKtUUMDo66nC0S8PNcm02QXLADbjgX5CXa4yey5dTy3XyRgs81NH6VOWRkZHOzi5cijMDSvoXX35+9L2jqVMcGyURL6puq6+vH+jvLy4uRhkBV6bTOajqHSAKIrGyeJ8xGNLth3/g8XgmJib+x6UPCAeDROCfv7OztNQ2Wq6dti08H4/H1ongv2vQ6UGfhHYbkXBQz+SS0KVCHxkJh9CuAhzC4QTniTyALhU0wuHgds7MluD5DXh2qfkl5O37OsfGeSHRvO+8fU944AX4UJRGS+ul9v0/AAAA///pBYzdAAAABklEQVQDAG1v8z1bXDbCAAAAAElFTkSuQmCC" width="32" height="32" alt=""></div><figcaption>32 px</figcaption></figure>
+    <figure class="sz"><div class="mat"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAB30lEQVR4nIRSzU4TURS+9869bd1YMCrOrpA0aWelbdSdiSQmFh9Boq469QHcSDc0KSExcdm+AD4BREmMLcpG6Q9BFpQNs6JdMLQDLGg60xk+mOGSNBBObr75zplzz5xz5uMnR6Zj2643ZEyhlFxrrusR4lHCuBAc2YR6IREhN5uinCMyh47DUXske88wmo0GSCqdnpqclHGUHwz6HJ3IUG1jY2FxsbXTkpFEMpHP59OplO8yypjs+1el8u79B1VVl74t/b0wkImHE7NvZ6vVqp9DYVa3oyiiZ/UymTepJ49LpdLIALncx62t/6urP6LRu0PHZkEz/2pHlpXNZsGXtzdffC3igFxc0C2rV6/Xgq78R2t3FxiPx4Fffn7fMw9wQODGYjHgzuVgXDYHtLHiG0yOGnxB05JAwzCAn17NTN1/gAMig5qmBTf9ofv909eZmWQiUS6XR2rrWR1/ZmVlORwOXw0didwpFApra7+xk2Zz8/j4BHsD0fXcn/X1wvw8soMvdA/aIhTynUql+nluDuuS5aNjYwvF4vT0S9+FOmjX3BciLDMOD816rdHutLEG9ZH67PnT8fF78i2kQXtmB0rkIkRuM2dgU0Y4JAUN4iqDTMj1+vZc4pKhwhSFizMAAAD//y1K/KIAAAAGSURBVAMA7KfRWuVhkr8AAAAASUVORK5CYII=" width="16" height="16" alt=""></div><figcaption>16 px</figcaption></figure>
+    <figure class="sz"><img class="zoomimg" src="data:image/png;base64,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" width="128" height="128" alt=""><figcaption>32 px at 4×</figcaption></figure>
+    <figure class="sz"><img class="zoomimg" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAAD+ElEQVR4nO2dv08TYQCG79o7cBJwkg20JNDExJaowYUUYiIa/wBcSUqNrC7CCiFxtgQJ/hMQJTHWUCYpaNABSJC6CAMFShxsSn84urxf9EsO3mLeZ3x6HF/68CX3HffD/XlScBCV01Poa/Uq9KFQGHrXhfrCUKvVDZ9g7zoh6D3fhx5vLc4NBSCjAGQUgIwCkFEAMgpAxjMd7zsuPs5t8i+d4XAajzBe3hgxfZ/VSgV6zQAyCkBGAcgoABkFIKMAZBSAjGc6v8863t/N56H/tL5utZ94by/01zo7rcdkg+m8f7lcgl4zgIwCkFEAMgpARgHIKAAZBSDjma7nCYrc6ir0U9PT0G9tbp3lcJzunm7oJyYmoO+NxwP5vSEX/61rBpBRADIKQEYByCgAGQUgowBk3OLRPvwgHMbntU28z2SgH3s6Bn1iIAH9yMgI9JHrEavx7HzbgX7u1Rz0y8vL0KfTL6FPJPD4TVQr+HohzQAyCkBGAcgoABkFIKMAZBSAjPU64Lh4DP3Q0EPo47Gb0KfT6b+P7hxJpZ5Av7HxBfqlpbfQt7Rchl7rgAZFAcgoABkFIKMAZBSAjAKQ8Wx/IPcxB/1JsQh9Mpm02v/C18/Qv3j3xmo/z+49gP7RjRj0qdQo9MPDj6FfW8Pfw+Dg4D+M7g+aAWQUgIwCkFEAMgpARgHIKAAZ63XA1va21fZdXV1W25uO93cLB4Hsx7QO6OjosNr/puE+Bq0DLhgKQEYByCgAGQUgowBkFICM9TrAtXwhwKnpuaQXnKDei6AZQEYByCgAGQUgowBkFICMApCxXgdEoz1W2+cNzwGNxfB5edP1PEFdF2TCNE4T0WjUansTmgFkFICMApBRADIKQEYByCgAGev7hEulX9DfH8LH3T3d+DmdMzMz/zC882M0ie8PML3PYHFxAfrm5mbodZ9wg6IAZBSAjAKQUQAyCkBGAcgE9tzQ7MoK9Kbj6/7+fuhN9xVHIvi5odUafk9vfvc79LOzs9Bns1noX8/PQ993tw96E1oHNCgKQEYByCgAGQUgowBkFICMe3SwBz/wm5oC+QWZzAfon4+PQ2967lBQtLS2Qj81OQn9gOE9B7ZUDPdJaAaQUQAyCkBGAcgoABkFIKMAZNyjwg/4ge/j61uC4vCwAP1abh36vX28XjHdt9x+tR3623duQd/WdgX6oCiXS9BrBpBRADIKQEYByCgAGQUgowBk3OMCvi7IcerQen4w/yf4X6mU8Xl/1/CnrhlARgHIKAAZBSCjAGQUgIwCkPE8H98HUK3g6+6N57VDuKXrBPSATRL1GvY1pwp9OBTG3sPfs2YAGQUgowBkFICMApBRADIKQOY3YdjYxs4x0bgAAAAASUVORK5CYII=" width="128" height="128" alt=""><figcaption>16 px at 8×, nearest</figcaption></figure>
+  </div>
+  <div class="notes">
+    <p>16 and 32 px (and the favicon) use a slightly heavier ring and a larger
+    dot so the point holds; the large mark, lockup, and app icons are unchanged.</p>
+    <p>Green on ink is only 2.71:1, below the 3:1 non-text floor, so the dark
+    icon is paper on ink, with no green.</p>
+  </div>
+</div>
+</body>
+</html>

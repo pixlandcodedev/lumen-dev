@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family · Lumen mockup</title>
+<!-- MOCKUP. Every name, number and score on this page is EXAMPLE DATA (learner "Maya", grade 3 unless noted). -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="lumen.css">
+</head><body>
+<header class="page"><div class="topbar">
+  <a class="back" href="home.html"><span aria-hidden="true">×</span> Back to Student</a>
+  <span class="topbar-title">Family</span><span class="clock-spacer"></span>
+</div></header>
+<main class="page pin">
+  <h1 class="setup-title">Enter the parent PIN</h1>
+  <p class="setup-sub">The Family view is for grown-ups.</p>
+  <div class="pin-dots" role="img" aria-label="0 of 4 digits entered"><span class="pin-box"></span><span class="pin-box"></span><span class="pin-box"></span><span class="pin-box"></span></div>
+  <div class="pin-msg" role="status" aria-live="polite"><p class="pin-wait">Try again in 30 seconds.</p></div>
+  <div class="keypad" role="group" aria-label="PIN digits">
+  <button disabled aria-disabled="true" class="key off">1</button><button disabled aria-disabled="true" class="key off">2</button><button disabled aria-disabled="true" class="key off">3</button>
+  <button disabled aria-disabled="true" class="key off">4</button><button disabled aria-disabled="true" class="key off">5</button><button disabled aria-disabled="true" class="key off">6</button>
+  <button disabled aria-disabled="true" class="key off">7</button><button disabled aria-disabled="true" class="key off">8</button><button disabled aria-disabled="true" class="key off">9</button>
+  <button disabled aria-disabled="true" class="key off blank" tabindex="-1" aria-hidden="true"></button><button disabled aria-disabled="true" class="key off">0</button><button disabled aria-disabled="true" class="key off word">Erase</button>
+</div>
+  <a class="btn btn-quiet pin-forgot-link" href="pin-recover.html">Forgot PIN?</a>
+  
+  <p class="caption mock-note">Mockup · example data · the first 5 wrong tries in a row have no wait. After that, each try waits 30 seconds; the keypad is disabled until then and a reload does not skip it. A right PIN or recovery code resets the count.</p>
+</main></body></html>
