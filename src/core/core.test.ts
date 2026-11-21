@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
 import { budgetFor, hasScratch, scratchRows, skillById, skills, SKILL_MASTERY } from './catalog.ts'
-import { drawMany, drawProblem, selfCheck } from './draw.ts'
+import { drawMany, drawProblem, operandDigitRules, selfCheck } from './draw.ts'
 import { createEntry, erase, hasAnswerDigit, moveScratch, tapScratch, toggleSign, typeDigit, typePoint, verdict } from './entry.ts'
 import { fixedFromDigits, mark, readQuotient } from './mark.ts'
 import { masteryOf, median, setFluent, setMastered } from './mastery.ts'
+import { cmpBound } from './num.ts'
 import { easyPin, freshPinState, pinWait, pinsMatch, recordCorrectPin, recordWrongPin, recoveryCode, PIN_WAIT_MS } from './pin.ts'
 import { rngFromSeed } from './rng.ts'
 import { familyOverTimeLine, recommend } from './recommend.ts'
@@ -44,6 +45,66 @@ describe('generator', () => {
         { numRuns: 1000 },
       )
     }
+  })
+
+  it('keeps every skill on its operand digit rule', () => {
+    expect(operandDigitRules(skillById('g3.add.4d'))).toEqual([4, 4])
+    expect(operandDigitRules(skillById('g3.sub.4d'))).toEqual([4, 4])
+    expect(operandDigitRules(skillById('g4.add.5d'))).toEqual([5, 5])
+    expect(operandDigitRules(skillById('g5.sub.5d'))).toEqual([5, 5])
+    expect(operandDigitRules(skillById('g4.mul.4d1d'))).toEqual([4, 1])
+    expect(operandDigitRules(skillById('g1.add.2d1d'))).toEqual([2, 1])
+    expect(operandDigitRules(skillById('g4.mul.2d2d'))).toEqual([2, 2])
+    expect(operandDigitRules(skillById('g4.mul.3d2d'))).toEqual([3, 2])
+    expect(operandDigitRules(skillById('g4.div.long2d'))).toEqual([3, 2])
+    // Published ranges that say "within", "up to", "two- or three-digit", decimals, or signed sizes from 1.
+    expect(operandDigitRules(skillById('g2.add.3d'))).toEqual(['mixed', 'mixed'])
+    expect(operandDigitRules(skillById('g2.sub.3d'))).toEqual(['mixed', 'mixed'])
+    expect(operandDigitRules(skillById('g2.sub.acrosszero'))).toEqual(['mixed', 'mixed'])
+    expect(operandDigitRules(skillById('g1.add.within100'))).toEqual(['mixed', 'mixed'])
+    expect(operandDigitRules(skillById('g3.mul.long1d'))).toEqual(['mixed', 1])
+    expect(operandDigitRules(skillById('g3.div.long1d'))).toEqual(['mixed', 1])
+    expect(operandDigitRules(skillById('g4.div.long4d1d'))).toEqual(['mixed', 1])
+    expect(operandDigitRules(skillById('g4.add.dec2'))).toEqual(['mixed', 'mixed'])
+    expect(operandDigitRules(skillById('g8.add.int.same3d'))).toEqual(['mixed', 'mixed'])
+    expect(operandDigitRules(skillById('g2.mul.t10'))).toEqual(['mixed', 'mixed'])
+
+    const short = drawProblem(skillById('g3.add.4d'), rngFromSeed(1))
+    expect(selfCheck({ ...short, a: { n: 104, s: 0 }, b: { n: 6551, s: 0 }, text: '104 + 6551' })).toBe('operand width')
+
+    for (const skill of skills) {
+      const rules = operandDigitRules(skill)
+      fc.assert(
+        fc.property(fc.integer({ min: 1, max: 2_147_483_646 }), (seed) => {
+          const problem = drawProblem(skill, rngFromSeed(seed))
+          const values = [problem.a, problem.b]
+          rules.forEach((rule, index) => {
+            const value = values[index]
+            const spec = skill.operands[index]
+            if (!value || !spec) return
+            if (rule === 'mixed') {
+              if (skill.constraints.swapOrder || skill.signed) return
+              const magnitude = { n: Math.abs(value.n), s: value.s }
+              expect(cmpBound(magnitude, spec.min)).toBeGreaterThanOrEqual(0)
+              expect(cmpBound(magnitude, spec.max)).toBeLessThanOrEqual(0)
+              return
+            }
+            expect(value.s, problem.text).toBe(0)
+            expect(String(Math.abs(value.n)), `${skill.id} ${problem.text}`).toHaveLength(rule)
+          })
+        }),
+        { numRuns: 40 },
+      )
+    }
+
+    const mixedWidths = (id: string, pick: (problem: { a: { n: number }; b: { n: number } }) => number) => {
+      const seen = new Set(drawMany(skillById(id), 240, 3).map((problem) => String(Math.abs(pick(problem))).length))
+      expect(seen.size, id).toBeGreaterThan(1)
+    }
+    mixedWidths('g2.add.3d', (problem) => problem.a.n)
+    mixedWidths('g3.mul.long1d', (problem) => problem.a.n)
+    mixedWidths('g4.div.long4d1d', (problem) => problem.a.n)
+    mixedWidths('g8.add.int.same3d', (problem) => problem.a.n)
   })
 
   it('can draw 999 − (−999) inside 6 cells', () => {

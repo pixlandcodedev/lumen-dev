@@ -13,7 +13,34 @@ async function fits(page: Page) {
   expect(extra).toBeLessThanOrEqual(1)
 }
 
-const KEEP = new Set(['walkthrough-nudge-390', 'walkthrough-reveal-390', 'retry-390', 'walkthrough-360', 'walkthrough-1280'])
+async function noVerticalScroll(page: Page) {
+  const extra = await page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)
+  expect(extra).toBeLessThanOrEqual(1)
+}
+
+async function inViewport(page: Page, locator: ReturnType<Page['getByRole']>) {
+  const box = await locator.boundingBox()
+  const viewport = page.viewportSize()
+  expect(box).not.toBeNull()
+  expect(viewport).not.toBeNull()
+  if (!box || !viewport) return
+  expect(box.y).toBeGreaterThanOrEqual(-1)
+  expect(box.x).toBeGreaterThanOrEqual(-1)
+  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 1)
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 1)
+}
+
+const KEEP = new Set([
+  'walkthrough-nudge-390',
+  'walkthrough-reveal-390',
+  'retry-390',
+  'walkthrough-360',
+  'walkthrough-1280',
+  'practice-360x640',
+  'practice-390x844',
+  'walkthrough-360x640',
+  'walkthrough-390x844',
+])
 
 async function shot(page: Page, name: string) {
   await fits(page)
@@ -80,9 +107,20 @@ test('practice, family, and offline', async ({ page, context }) => {
   await expect(page.locator('[data-skill="g3.add.4d"]')).toBeVisible()
   await shot(page, 'practice-addition-390')
   await at(page, 1280)
+  await fits(page)
   await shot(page, 'practice-addition-1280')
   await at(page, 360)
+  await fits(page)
   await shot(page, 'practice-360')
+  await page.setViewportSize({ width: 360, height: 640 })
+  await fits(page)
+  await noVerticalScroll(page)
+  await inViewport(page, page.getByRole('group', { name: 'Digits' }))
+  await inViewport(page, page.getByRole('button', { name: 'Check', exact: true }))
+  await shot(page, 'practice-360x640')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await fits(page)
+  await shot(page, 'practice-390x844')
   await at(page, 390)
 
   await press(page, '1')
@@ -272,12 +310,35 @@ test('guided walkthrough, one nudge, one reveal, then a retry', async ({ page })
   await expect(page.getByText('Walkthrough')).toBeVisible()
   await expect(page.getByText('1 of 8')).toBeVisible()
   for (const digit of ['9', '9']) await press(page, digit)
+  const stepAnswer = page.getByLabel('step answer')
+  await expect(stepAnswer).toHaveText('99')
+  const border = await stepAnswer.evaluate((el) => {
+    const style = getComputedStyle(el)
+    return {
+      style: style.borderTopStyle,
+      top: style.borderTopWidth,
+      right: style.borderRightWidth,
+      bottom: style.borderBottomWidth,
+      left: style.borderLeftWidth,
+    }
+  })
+  expect(border.style).toBe('solid')
+  for (const side of [border.top, border.right, border.bottom, border.left]) expect(parseFloat(side)).toBeGreaterThanOrEqual(1)
   await page.getByRole('button', { name: 'Check', exact: true }).click()
   await expect(page.getByRole('status').last()).toContainText('Not yet.')
   await shot(page, 'walkthrough-nudge-390')
   await page.setViewportSize({ width: 360, height: 640 })
+  await fits(page)
+  await noVerticalScroll(page)
+  await inViewport(page, page.getByRole('group', { name: 'Digits' }))
+  await inViewport(page, page.getByRole('button', { name: 'Check', exact: true }))
   await shot(page, 'walkthrough-360')
+  await shot(page, 'walkthrough-360x640')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await fits(page)
+  await shot(page, 'walkthrough-390x844')
   await at(page, 1280)
+  await fits(page)
   await shot(page, 'walkthrough-1280')
   await at(page, 390)
   for (const digit of ['9', '9']) await press(page, digit)

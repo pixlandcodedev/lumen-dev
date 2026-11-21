@@ -43,3 +43,75 @@ button.c:disabled, button.pt-slot:disabled { opacity: 1; }
 .c.marked { background: var(--paper-2); }
 .walk-sheet { margin-top: var(--s-3); }
 .pin-busy { min-height: 1.5rem; }
+.step-check { margin-top: var(--s-4); }
+.step-entry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(var(--cell-w) * 2.4);
+  max-width: 100%;
+  height: var(--cell-h);
+  margin: var(--s-3) auto 0;
+  padding: 0 var(--s-2);
+  border: var(--rule-w) solid var(--rule);
+  border-radius: var(--r-1);
+  background: var(--paper-2);
+  font-family: var(--font-digits);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--fs-digit);
+  font-weight: var(--fw-regular);
+  line-height: 1;
+  color: var(--ink);
+}
+.step-entry-digits { min-height: 1em; }
+
+/* Short phones: the sheet, keypad, and Check stay inside 360×640. */
+@media (max-width: 480px) and (max-height: 860px) {
+  .practice-top { min-height: 44px; gap: var(--s-2); }
+  .back { min-height: 36px; }
+  .practice { padding-top: var(--s-2); padding-bottom: var(--s-2); }
+  .practice-body {
+    --cell-h: 36px;
+    --fs-digit: 1.25rem;
+    --scratch-h: 24px;
+    --scratch-box: 16px;
+    --fs-scratch: 0.8rem;
+    --key-h: 40px;
+    --btn-h: 42px;
+    --fs-key: 1.15rem;
+  }
+  .sheet-wrap,
+  .walk .sheet-wrap { padding: 2px 0; }
+  .walk { margin-top: 4px; }
+  .walk-sheet { margin-top: 2px; }
+  .walk p { margin: 0; line-height: 1.25; font-size: var(--fs-caption); }
+  .walk .pin-msg { min-height: 0; }
+  .line { margin: 1px 0; }
+  .div-grid { row-gap: 2px; }
+  .keypad { margin-top: 4px; gap: 4px; }
+  .step-check { margin-top: 4px; }
+  .check-area { gap: 4px; }
+  .step-entry { margin-top: 4px; }
+  .kb-hint { display: none; }
+}
+
+@media (max-width: 480px) and (max-height: 700px) {
+  .practice-top { min-height: 36px; }
+  .practice { padding-top: 2px; padding-bottom: 2px; }
+  .practice-body {
+    --cell-h: 26px;
+    --fs-digit: 1rem;
+    --scratch-h: 18px;
+    --scratch-box: 14px;
+    --fs-scratch: 0.7rem;
+    --key-h: 36px;
+    --btn-h: 36px;
+    --fs-key: 1rem;
+  }
+  .progress { gap: 2px; }
+  .walk p { font-size: 0.75rem; }
+  .keypad { gap: 3px; margin-top: 2px; }
+  .step-check { margin-top: 2px; }
+  .check-area { gap: 2px; }
+}
