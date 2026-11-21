@@ -1,4 +1,4 @@
-import { budgetFor, type Grade, type Skill } from './catalog.ts'
+import { budgetFor, skillById, type Grade, type Skill } from './catalog.ts'
 import { colAdd, colDiv, colMul, colSub } from './columns.ts'
 import {
   addNum,
@@ -60,6 +60,57 @@ function scaleBound(value: number, scale: number, mode: 'ceil' | 'floor'): numbe
   return Number(n >= 0n ? q + 1n : q)
 }
 
+export type OperandDigitRule = number | 'mixed'
+
+/** Whole-number digits in the canonical writing, so 104 is 3 and 1000 is 4. */
+function wholeDigits(value: number): number {
+  return String(Math.trunc(Math.abs(value))).length
+}
+
+/** Digit widths already fixed by the published min/max or value list. */
+function rangeRule(spec: Skill['operands'][number]): OperandDigitRule {
+  const samples = spec.values && spec.values.length > 0 ? spec.values : [spec.min, spec.max]
+  const widths = new Set(samples.map(wholeDigits))
+  if (widths.size !== 1) return 'mixed'
+  return [...widths][0] ?? 'mixed'
+}
+
+/**
+ * Exact operand widths from the skill's name and line.
+ * A skill that says "N-digit" operands must be exactly N digits.
+ * Ranges that say "within", "up to", "two- or three-digit", decimals,
+ * signed sizes from 1, or "either order" keep mixed widths.
+ */
+export function operandDigitRules(skill: Skill): [OperandDigitRule, OperandDigitRule] {
+  if (skill.signed || skill.constraints.swapOrder) return ['mixed', 'mixed']
+  if (skill.operands.some((spec) => spec.scales.some((scale) => scale > 0))) return ['mixed', 'mixed']
+  const text = `${skill.name}. ${skill.line}`
+  if (/\bwithin\b/i.test(skill.name) || /across a zero/i.test(text)) return ['mixed', 'mixed']
+  if (/two- or three-digit/i.test(text) || /up to four digits/i.test(text)) return ['mixed', rangeRule(skill.operands[1])]
+  if (/four-digit numbers/i.test(skill.name)) return [4, 4]
+  if (/five-digit numbers/i.test(skill.name)) return [5, 5]
+  if (/four digits by one digit|four-digit number times one digit/i.test(text)) return [4, 1]
+  if (/two-digit by two-digit/i.test(text)) return [2, 2]
+  if (/three-digit by two-digit/i.test(text)) return [3, 2]
+  if (/two-digit plus ones|two-digit number plus a one-digit/i.test(text)) return [2, 1]
+  if (/two-digit minus ones|two-digit number minus a one-digit/i.test(text)) return [2, 1]
+  if (/three digits divided by/i.test(text)) return [3, 2]
+  return [rangeRule(skill.operands[0]), rangeRule(skill.operands[1])]
+}
+
+/** Raise a loose floor (100–9999 on a four-digit skill) to the exact width. */
+function withExactDigits(spec: Skill['operands'][number], rule: OperandDigitRule): Skill['operands'][number] {
+  if (rule === 'mixed') return spec
+  if (spec.values && spec.values.length > 0) {
+    const values = spec.values.filter((value) => wholeDigits(value) === rule)
+    return values.length > 0 ? { ...spec, values } : spec
+  }
+  const min = Math.max(spec.min, rule <= 1 ? 0 : 10 ** (rule - 1))
+  const max = Math.min(spec.max, 10 ** rule - 1)
+  if (min > max) return spec
+  return { ...spec, min, max }
+}
+
 function drawOperand(spec: Skill['operands'][number], rng: Rng): Num | null {
   const s = rng.pick(spec.scales)
   let n: number
@@ -95,7 +146,8 @@ function fail(reason: string): Built {
 }
 
 export function tryBuild(skill: Skill, rng: Rng, targets: SlotTargets): Built {
-  const drawn = skill.operands.map((spec) => drawOperand(spec, rng))
+  const rules = operandDigitRules(skill)
+  const drawn = skill.operands.map((spec, index) => drawOperand(withExactDigits(spec, rules[index] ?? 'mixed'), rng))
   if (drawn.some((item) => item === null)) return fail('draw')
   let a = drawn[0] as Num
   let b = drawn[1] as Num
@@ -273,8 +325,23 @@ export function rejectReason(skill: Skill, problem: Problem, targets: SlotTarget
   return null
 }
 
+function operandWidthIssue(problem: Problem): string | null {
+  const rules = operandDigitRules(skillById(problem.skillId))
+  const values = [problem.a, problem.b]
+  for (let index = 0; index < values.length; index += 1) {
+    const rule = rules[index]
+    const value = values[index]
+    if (rule === 'mixed' || !value) continue
+    const digits = String(Math.abs(value.n))
+    if (value.s !== 0 || digits.length !== rule) return 'operand width'
+  }
+  return null
+}
+
 /** Recompute the answer from the operands, including partial products and the remainder. */
 export function selfCheck(problem: Problem): string | null {
+  const width = operandWidthIssue(problem)
+  if (width) return width
   if (problem.op === 'div') {
     if (problem.result.n * problem.b.n + problem.remainder !== problem.a.n) return 'division identity'
     if (problem.remainder < 0 || problem.remainder >= Math.abs(problem.b.n)) return 'remainder range'
@@ -341,7 +408,9 @@ export function drawProblem(skill: Skill, rng: Rng, options: DrawOptions = {}): 
 }
 
 function fallbackProblem(skill: Skill): Problem | null {
-  const [left, right] = skill.operands
+  const rules = operandDigitRules(skill)
+  const left = withExactDigits(skill.operands[0], rules[0])
+  const right = withExactDigits(skill.operands[1], rules[1])
   const scaleA = left.scales[0] ?? 0
   const scaleB = right.scales[0] ?? 0
   const loA = scaleBound(left.min, scaleA, 'ceil')

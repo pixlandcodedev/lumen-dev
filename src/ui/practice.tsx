@@ -262,7 +262,7 @@ export function PracticeView(props: {
                     Erase
                   </button>
                 </div>
-                <div class="check-area" style="margin-top:var(--s-4)">
+                <div class="check-area step-check">
                   <button type="button" class="btn btn-primary btn-block" disabled={!hasAnswerDigit(entry)} onClick={props.onCheck}>
                     Check
                   </button>
@@ -326,9 +326,9 @@ function StepKeys(props: {
   }
   return (
     <>
-      <p class="num" aria-label="step answer">
-        {props.walk?.digits || ' '}
-      </p>
+      <div class="step-entry" aria-label="step answer">
+        <span class="step-entry-digits">{props.walk?.digits ?? ''}</span>
+      </div>
       <div class="keypad" role="group" aria-label="Digits">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((digit) => (
           <button key={digit} type="button" class="key" onClick={() => props.onStepDigit(digit)}>
@@ -339,7 +339,7 @@ function StepKeys(props: {
           Erase
         </button>
       </div>
-      <div class="check-area" style="margin-top:var(--s-4)">
+      <div class="check-area step-check">
         <button type="button" class="btn btn-primary btn-block" disabled={!props.walk?.digits} onClick={props.onStepCheck}>
           Check
         </button>
