@@ -34,11 +34,11 @@ A skill either always shows the row or never does. Whether this particular probl
 - **Never marked.** The checker never reads them. Empty, full, right or wrong, the verdict is the same "Correct." or "Not yet.".
 - **Never required.** The child can ignore them completely.
 - **No new marks or counts.** They do not touch `neededTrade`, the trade mark, accuracy, mastery or anything else.
-- **Time limits:** no change proposed. Writing a carry is optional and adds about a second per carry, and the budgets (`budgets.json`) are unmeasured first guesses anyway. **For Daylan:** if he wants room for them, the smallest change is +2 seconds on the `regroup`, `partial` and `sign` classes, and +5 seconds on `longdiv`. Default: no bump.
+- **Time limits:** no change proposed. Writing a carry is optional and adds about a second per carry, and the budgets (`budgets.json`) are unmeasured first guesses anyway. **For Daylan:** if he wants room for them, the smallest change is +2 seconds on the `regroup`, `partial` and `sign` classes, and +5 seconds on `longdiv`. Default: no bump. **Decided:** no bump. Daylan approved the budgets as starting guesses on Nov 21 2026, so they will be tuned from real data.
 
 ## 3. Input
 
-- **Tap a box** to focus it. The keypad and the physical keyboard then type into that box. Erase clears that box's last digit.
+- **Tap a box** to focus it. The keypad and the physical keyboard then type into that box. Erase clears that box, then focus returns to the answer cursor. **Agreed with Design (batch 3).**
 - **Focus goes back to the answer row** when the box is full (one digit for + and ×, two for −) or when the child taps any answer slot. It returns to the answer slot where the cursor was before, unchanged.
 - **Long-division working cells** are typed like an answer row: a digit fills the cell and moves focus one cell left; the child taps where to start. Focus stays in the working until the child taps a quotient or remainder slot, then returns there. **Proposal.**
 - Physical keyboard: Up arrow moves focus to the scratch box over the cursor's column; Down arrow goes back to the answer cursor. Enter still means Check. **Agreed with Design (batch 3).**
@@ -52,7 +52,7 @@ Scratch entries live only on the screen for the current problem. They are not in
 
 ## 5. Walkthrough
 
-The Walkthrough is unchanged: it still explains every carry and trade on the marked column (`acceptance.md` W-3, W-4). When it opens, the child's own scratch is hidden and the Walkthrough writes the right carry or traded digit into the box over the column it is talking about, at the step where it reveals it. In two-digit ×, the carries for each partial product go in the carry row and the carries of the sum in the sum carry row. In long division it fills the working cells with the real multiply, subtract and bring-down rows, one step at a time (W-8), using as many pairs as the problem needs. Leaving the Walkthrough shows the child's own notes again. The two are never compared. **Agreed with Design (batch 3).**
+The Walkthrough is unchanged: it still explains every carry and trade on the marked column (`acceptance.md` W-3, W-4). When it opens, the child's own scratch is hidden and the Walkthrough writes the right carry or traded digit into the box over the column it is talking about, at the step where it reveals it. In two-digit ×, the carries for each partial product go in the carry row and the carries of the sum in the sum carry row. In long division it fills the working cells with the real multiply, subtract and bring-down rows, one step at a time (W-8), using as many pairs as the problem needs. Leaving the Walkthrough shows the child's own notes again. The two are never compared. In the guided Walkthrough after "Not yet." (`marking.md` §8) the right carry or traded digit is written only after the child answers that step, or after the second miss. The retry sheet starts with every scratch box empty. **Agreed with Design (batch 3).**
 
 ## 6. Paper page
 

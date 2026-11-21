@@ -39,4 +39,7 @@ button.c {
 button.pt-slot { font: inherit; color: inherit; background: transparent; border: 0; }
 button.c:disabled, button.pt-slot:disabled { opacity: 1; }
 .notice { margin-top: var(--s-4); }
+.walk { margin-top: var(--s-4); }
+.c.marked { background: var(--paper-2); }
+.walk-sheet { margin-top: var(--s-3); }
 .pin-busy { min-height: 1.5rem; }

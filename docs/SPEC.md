@@ -41,10 +41,10 @@ Greeting by name. Day streak, best correct run, last score. A path of every skil
 One problem at a time. Numbers are stacked, not written side by side. Addition and subtraction have the second number under the first and a line under it. Grade 2 and below, and only for whole numbers, show place labels: ones, tens, hundreds.
 The child types from the ones place. Each digit moves the cursor left. Leading blanks are allowed and count as empty, not as a wrong extra zero. The one exception: a long-division quotient is typed left to right, highest place first (Nov 21 2026, Daylan). Scratch boxes let the child jot carries and trades (Nov 21 2026, Daylan; Design and Product define how they work). Decimal points line up down the column. A whole number next to a decimal leaves the extra places blank.
 Multiplication by two digits shows the ones product, the tens product shifted one place, and then the sum. Division uses a bracket: quotient above, divisor outside, remainder when the skill asks for one.
-There are no hints while the problem is unsolved. Check locks the sheet. Then say "Correct." or "Not yet." The child can walk the columns or go to the next problem. A thin count of progress sits at the top. Timed sets show a small clock. The clock never blocks answering.
+There are no hints while the problem is unsolved. Check locks the sheet. Then say "Correct." or "Not yet." The child can walk the columns or go to the next problem. After "Not yet." the main action is "Work through it" (the guided Walkthrough), and a quiet "Next problem" stays available so the child is never stuck (Nov 21 2026, Daylan). A thin count of progress sits at the top. Timed sets show a small clock. The clock never blocks answering.
 
 ## Walkthrough
-After the answer is locked, one step at a time. Each step asks, then reveals. Mark the column being talked about. Explain a carry, a trade (including across zero), a partial product, where the decimal point goes, and the sign of a negative result. Do not show this until the child has already answered.
+After the answer is locked, one step at a time. Mark the column being talked about. Explain a carry, a trade (including across zero), a partial product, where the decimal point goes, and the sign of a negative result. Do not show this until the child has already answered. After "Not yet.": each step asks a question and the child types the step's whole answer (such as 12 for 7 + 5); the app then writes the digit and the carry. The first miss on a step gets a nudge about the marked column, never the answer; the second miss shows the answer and moves on. When the steps are done, the child gets one retry of the same problem on a blank sheet, with no clock and no hints. Choosing Next problem instead means no retry. Only the first try counts toward mastery. After "Correct.": the Walkthrough stays optional and each step is revealed by a tap. (Changed Nov 21 2026 by Daylan; details in product/marking.md §8.)
 
 ## Mastery
 A set of at least 8 problems is mastered at 95 percent or better. On a set of 8 or 12 that means every problem. On a set of 20, one miss still masters. Untimed sets master on accuracy alone. A timed set must also finish with a median time inside a budget: short for a fact, longer when there is regrouping, a partial product, or a sign. Timed and mastered is called fluent. The budget exists so skip-counting does not pass as knowing the fact.
@@ -61,7 +61,7 @@ Recommendation in one sentence: what to practice next, named as a skill. Accurac
 One local record. For each learner: name, grade, operations, timed or not, set size. Keep recent sessions. For each attempt remember the operation, the skill, the problem as written, right or wrong, seconds, whether it needed a trade, and whether it was a fact. The page must not flash empty and then fill in after load.
 
 ## Do not build
-Login (a local parent PIN for the Family view is not a login), sync, a class roster, handwriting recognition, hints during the solve, adaptive difficulty inside a skill, fractions, bar models, ratio, percentage, or geometry. Word problems are a later phase only (see below).
+Login (a local parent PIN for the Family view is not a login), sync, a class roster, handwriting recognition, hints during the solve (the guided Walkthrough comes after Check, so it is not a hint during the solve), adaptive difficulty inside a skill, fractions, bar models, ratio, percentage, or geometry. Word problems are a later phase only (see below).
 
 ## Change log
 - Nov 21 2026, Daylan: the answer key prints when the adult turns it on.
@@ -81,3 +81,4 @@ Login (a local parent PIN for the Family view is not a login), sync, a class ros
 - Nov 21 2026, Daylan: word problems (later phase) unlock per learner and operation once 80% of that grade's fact skills are mastered, grades 2–8 only.
 - Nov 21 2026, Daylan: the proposed time limits are OK as starting guesses.
 - Nov 21 2026, Daylan: go to build the first demo (private preview; Hostinger only with his OK).
+- Nov 21 2026, Daylan: after a wrong answer, the Walkthrough has the child type each step (nudges, no answer shown until two misses on a step), then the child retries the same problem; only the first try counts toward mastery.

@@ -61,7 +61,7 @@ Viewports for every screen test: **360 × 640**, **390 × 844**, **1280 × 800**
 - **P-6** Division shows the bracket, divisor outside, quotient slots above the dividend. A remainder slot appears only on skills with `needsRemainder` required or mixed, and on every problem of a mixed skill.
 - **P-7** No hint, colour change or per-digit feedback before Check (DOM snapshot before and after typing is unchanged except the typed digits).
 - **P-8** Check locks the sheet: no slot can be edited; keypad and Check are gone; the verdict reads exactly "Correct." or "Not yet."
-- **P-9** After the verdict: "Walk the columns" and "Next problem".
+- **P-9** After "Correct.": "Walk the columns" and "Next problem". After "Not yet.": "Work through it" (main action) and "Next problem" (W-10).
 - **P-10** A thin progress count is at the top ("5 of 12"). Timed sets show a small clock in the top bar. The clock never covers the sheet, never stops input, and nothing happens when it passes the budget.
 - **P-11** Physical keyboard: digits type, Backspace erases, Enter checks. The on-screen keypad does the same.
 - **P-12** Signed skills (integer addition and subtraction) show a `−` key; the sign cell starts blank (positive).
@@ -91,8 +91,10 @@ All rows of the table in `marking.md` §7 pass, including:
 
 ## 5. Walkthrough
 
-- **W-1** Not reachable before Check (no button, no route).
-- **W-2** One step at a time. Each step asks a question, and the answer is shown only after the child taps to reveal. The column being talked about is marked.
+Two modes (`marking.md` §8, Decided by Daylan on Nov 21 2026): **guided** after a first-try "Not yet." (the child types each step, then one retry), and **reveal** after "Correct." or after a retry that is Not yet (ask, then tap to reveal). Both use the same steps, in the same order, with the column marked.
+
+- **W-1** Not reachable before Check (no button, no route). The first try has no hints, colour or per-digit feedback (P-7).
+- **W-2** One step at a time, with the column being talked about marked. In reveal mode the answer appears only after a tap. In guided mode the child types it.
 - **W-3** Carry: 4786 + 2357 has steps for ones (6 + 7 = 13, write 3, carry 1), tens (8 + 5 + 1 = 14), hundreds (7 + 3 + 1 = 11), thousands (4 + 2 + 1 = 7).
 - **W-4** Trade across zero: 503 − 268. Ones 3 < 8; tens is 0, so trade from the hundreds: 5 → 4, the tens 0 → 10 → 9, the ones become 13. Then 13 − 8 = 5, 9 − 6 = 3, 4 − 2 = 2 → 235.
 - **W-5** Partial product: 47 × 36 explains 47 × 6 = 282, 47 × 3 tens = 1410 (the 0 holds the ones place), and 282 + 1410 = 1692.
@@ -101,7 +103,31 @@ All rows of the table in `marking.md` §7 pass, including:
 - **W-7b** Integer subtraction: 15 − (−8). First step: taking away −8 is the same as adding 8, so 15 + 8. Signs are the same, add the sizes: 23, positive. −20 − (−7) → −20 + 7 → different signs, 20 − 7 = 13, larger size negative → −13.
 - **W-6b** Decimal × digit point: the Walkthrough for 4.35 × 6 explains 435 × 6 = 2610, two places in 4.35, so 26.10, which is the same as 26.1.
 - **W-8** Long division: 857 ÷ 4 shows each divide, multiply, subtract and bring-down step, ending with remainder 1.
-- **W-9** It works the same after "Correct." and after "Not yet.".
+- **W-9** (replaced) After "Correct." the Walkthrough is optional and in reveal mode; nothing is typed. After "Not yet." it is guided.
+
+### Guided Walkthrough and retry
+- **W-10 Buttons after Not yet.** After a first-try "Not yet.", the green main action is "Work through it" and a quiet "Next problem" is also shown. After "Correct.", the buttons are "Walk the columns" (reveal mode) and "Next problem" (green), with no "Work through it".
+- **W-11 Wrong answer stays visible.** On the guided Walkthrough the locked first-try sheet, with the child's wrong digits, stays on screen above the Walkthrough's own sheet, at every viewport (360, 390, 1280 px), with no overflow.
+- **W-12 A typed step that is right.** 4786 + 2357, ones step: typing `13` and checking writes 3 in the ones of the Walkthrough sheet and 1 in the tens scratch box, then moves to the tens step. Typing `013` is also right (leading zeros allowed).
+- **W-13 First miss gives a nudge, never the answer.** 4786 + 2357, tens step: typing `13` → "Not yet. Did you add the 1 you carried?" DOM check at that moment: the Walkthrough sheet's tens cell is empty, the hundreds scratch box is empty, and the string `14` appears nowhere in the Walkthrough DOM (including hidden and aria text).
+- **W-14 Second miss shows the step.** Typing `13` again → "It's 14. Write 4, carry 1."; 4 is written in the tens, 1 in the hundreds scratch box, and the hundreds step starts.
+- **W-15 Retry sheet.** When the last step is done, the same problem (same text, same layout) appears with every answer cell empty, every scratch box empty, none of the Walkthrough's digits, no clock even in a timed set, and no hint. Check gives "Correct." or "Not yet.".
+- **W-16 Retry right is still a miss.** 5920 − 2662 answered `3342` (Not yet), worked through, retried `3258` (Correct): the stored record has exactly one attempt for this problem, `correct: false`, with the first try's seconds. The misses list shows `5920 − 2662`. Set score, best run, streak, marks, the trade count and `g3.sub.4d`'s mastery are the same as if the retry had not happened. The set's median uses the first try's seconds only.
+- **W-17 One retry only.** After a retry that is Not yet: the buttons are "Walk the columns" (reveal mode, optional) and "Next problem"; there is no second "Work through it" and no second retry.
+- **W-18 Skip means no retry.** Tapping "Next problem" right after "Not yet.", or during the guided Walkthrough, goes to the next problem with no retry. The stored attempt is the same as in W-16.
+- **W-19 No clock.** In a timed set the clock is hidden during the guided Walkthrough and the retry. Seconds for the attempt stop at the first Check and never change after it.
+- **W-20 Reveal mode after Correct.** 4786 + 2357 answered `7143`: "Walk the columns" asks each step and reveals it on a tap; there is no keypad and no nudge.
+- **W-21 Progress count.** The count (`5 of 12`) does not change during the Walkthrough or retry; it moves on Next problem.
+- **W-22 Point step.** 4.35 × 6 guided: steps `30`, `21`, `26`, then the child taps a gap. Tapping between 2 and 6 → "Not yet. Count the decimal places in the decimal number. The answer has the same number."; tapping between 6 and 1 is right and writes 26.10. The point is placed by tapping a gap, as in P-14.
+- **W-23 Sign step.** −12 − 30 guided: the rewrite to −12 + (−30) is shown, not asked; the size steps are `2`, `4`; at the sign step leaving the sign blank → the sign nudge; tapping `−` is right and writes −42.
+
+### Worked guided examples (step answers in order; `marking.md` §8.7)
+- **W-24** 4786 + 2357: `13`, `14`, `11`, `7` → 7143.
+- **W-25** 5920 − 2662: trade `10`, `8`; trade `11`, `5`; `2`; `3` → 3258. And 503 − 268 (across zero): `4`, `9`, `13`; `5`, `3`, `2` → 235.
+- **W-26** 47 × 36: row 1 `42`, `28`; row 2 (the 0 is shown, not asked) `21`, `14`; sum `2`, `9`, `6`, `1` → 282, 1410, 1692.
+- **W-27** 4.35 × 6: `30`, `21`, `26`, tap the gap between 6 and 1 → 26.10.
+- **W-28** 618 ÷ 6: `1`, `6`, `0`, `1`; `0`, `0`, `1`, `18`; `3`, `18`, `0` → 103 r 0. The bring-down answers `1` and `18` also accept `01` and `018`.
+- **W-29** −12 − 30: `2`, `4`, sign `−` → −42.
 
 ## 6. Summary, mastery, fluency
 
@@ -127,7 +153,7 @@ All rows of the table in `marking.md` §7 pass, including:
 - **R-3 Key prints when on.** With the key on, print preview (A4 and Letter) shows every problem's answer: 857 ÷ 4 shows `214 r 1`; 47 × 36 shows the rows 282, 1410 and 1692; 36.7 + 8.45 shows 45.15. The printed answers match the screen key exactly.
 - **R-4 Key does not print when off.** With the key off, print preview has no answers anywhere, including hidden text: the print DOM has no answer strings and nothing is merely coloured out.
 - **R-5 Controls never print.** In both key states, print preview has no buttons, the key toggle, the top bar, the Student / Family switch, navigation or the keypad. Problems keep their columns, and no problem is split across pages.
-- **R-6** Paper sets do not change attempts, streak, marks or accuracy.
+- **R-6** Paper sets do not change attempts, streak, marks or accuracy. Paper has no Walkthrough or retry (unchanged).
 
 ## 8. Family
 

@@ -28,7 +28,7 @@ Learner
   practiceDays: ["2026-11-19", "2026-11-21", ...]     distinct local dates, sorted
   lastScore: { correct, total, sessionId } | null
   marks: [{ id, earnedAt, sessionId }]
-  skillRecent: { [skillId]: AttemptLite[] }            last 20 per skill, newest last; must be ≥ the largest window in `SKILL_MASTERY` (`mastery.md` §2)
+  skillRecent: { [skillId]: AttemptLite[] }            last 20 per skill, newest last; must be ≥ the largest window in `SKILL_MASTERY` (`mastery.md` §2; now 10, so 20 is enough). Each entry has `correct` and `seconds`, which the rule needs
   misses: [{ problem, skillId, op, at, localDate }]    last 10 distinct, newest first
   sessions: Session[]                                  newest last, capped (§3)
 
@@ -67,6 +67,8 @@ ParentLock (pin.md §6; the PIN and recovery code are never stored in plain text
 AttemptLite (in skillRecent)
   correct, seconds, timed, ratio (seconds / budget), at
 ```
+
+**Retries are not stored** (Decided by Daylan, Nov 21 2026; `marking.md` §8). An attempt is written once, at the first Check of a problem. The guided Walkthrough's step answers, its nudges, and the retry's answer and verdict are never written. No field or schema change.
 
 Derived values are not stored: the day streak (from `practiceDays` and today), skill mastered state and accuracy (from `skillRecent`), the recommendation, and which rows show Early.
 

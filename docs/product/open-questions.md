@@ -36,6 +36,10 @@ All questions are decided (Nov 21 2026). New questions, if any come up, go under
 18. **Word-problem grades. Decided (the default):** grades 2–8 only.
 - **Time limits. Approved** as starting guesses (`budgets.json` unchanged), still to be tuned from real attempt times.
 
+### Guided Walkthrough and retry (Nov 21 2026, 3:44 PM MT, Lumen Studio room)
+
+- **Decided by Daylan:** after a wrong answer, "the child types each step in the Walkthrough, then retries the same problem." Product decisions on the details, also Nov 21 2026: "Work through it" is the main action after Not yet, and a quiet "Next problem" is always there. Nudge on the first miss at a step, show the step on the second miss. One retry only, with no clock and no hints, and no retry after a skip. Only the first try counts for everything. Retries are not stored. After "Correct." the Walkthrough stays tap-to-reveal. Paper is unchanged. Rules: `marking.md` §8; tests: `acceptance.md` W-10 to W-29.
+
 ## Open
 
 None. Every question so far is decided. The word-problem design itself (`word-problems-phase.md` §2–§3) is still a proposal for the later phase, not a question for the first build.

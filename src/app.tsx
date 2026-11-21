@@ -20,7 +20,8 @@ import { dayStreak, isoDate, MARKS, masteryOf, setFluent, setMastered, median } 
 import { easyPin, formatRecovery, normalizeRecovery, pinWait, PIN_ALPHABET, recordCorrectPin, recordWrongPin, recoveryCode } from './core/pin.ts'
 import { familyOverTimeLine, recommend } from './core/recommend.ts'
 import type { AppRecord, LearnerRecord, ParentLock } from './core/storage.ts'
-import { PracticeView } from './ui/practice.tsx'
+import { PracticeView, type WalkView } from './ui/practice.tsx'
+import { applyWrite, buildSteps, markWalkStep, storedAttempt } from './core/walk.ts'
 
 type Live = {
   id: string
@@ -37,6 +38,10 @@ type Live = {
   setMs: number
   startedAt: string
   committed: boolean
+  mode: 'solve' | 'guided' | 'retry' | 'reveal'
+  walk: WalkView | null
+  retryVerdict: Verdict | null
+  first: { correct: boolean; seconds: number } | null
 }
 
 type Screen =
@@ -78,10 +83,19 @@ function activeLearner(record: AppRecord): LearnerRecord | null {
   return record.learners.find((item) => item.id === record.device.activeLearnerId) ?? record.learners[0] ?? null
 }
 
+function localHour(now = new Date()): number {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  return Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: zone }).format(now))
+}
+
 function greeting(name: string): string {
-  const hour = new Date().getHours()
+  const hour = localHour()
   const part = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
   return `${part}, ${name}.`
+}
+
+function freshWalk(): Pick<Live, 'mode' | 'walk' | 'retryVerdict' | 'first'> {
+  return { mode: 'solve', walk: null, retryVerdict: null, first: null }
 }
 
 function joinOps(ops: DraftLearner['ops']): string {
@@ -233,6 +247,7 @@ export function App() {
         setMs: 0,
         startedAt: nowIso(),
         committed: false,
+        ...freshWalk(),
       },
     })
   }
@@ -371,11 +386,33 @@ export function App() {
           setMs: 0,
           startedAt: nowIso(),
           committed: false,
+          ...freshWalk(),
         },
       })
       return
     }
     setScreen(screen.id === 'setup' && screen.mode === 'edit' ? { id: 'family', note: 0 } : { id: 'home' })
+  }
+
+  function moveWalk(live: Live, message: string) {
+    const walk = live.walk
+    const problem = live.problems[live.index]
+    const step = walk?.steps[walk.index]
+    if (!walk || !step || !problem) return
+    const entry = applyWrite(walk.entry, step.write)
+    const index = walk.index + 1
+    if (index >= walk.steps.length) {
+      if (live.mode === 'reveal') {
+        setScreen({ id: 'practice', live: { ...live, walk: { ...walk, entry, index, message, digits: '', misses: 0 } } })
+        return
+      }
+      setScreen({ id: 'practice', live: { ...live, mode: 'retry', walk: null, entry: freshEntry(problem), retryVerdict: null } })
+      return
+    }
+    setScreen({
+      id: 'practice',
+      live: { ...live, walk: { ...walk, entry, index, message, digits: '', misses: 0, signMinus: false } },
+    })
   }
 
   return (
@@ -515,16 +552,107 @@ export function App() {
           entry={screen.live.entry}
           verdict={screen.live.verdict}
           setMs={screen.live.setMs}
+          mode={screen.live.mode}
+          walk={screen.live.walk}
+          retryVerdict={screen.live.retryVerdict}
           onEntry={(entry) => setScreen({ ...screen, live: { ...screen.live, entry } })}
           onCheck={() => {
             const problem = screen.live.problems[screen.live.index]
             if (!problem) return
-            setScreen({ ...screen, live: { ...screen.live, verdict: markVerdict(problem, screen.live.entry) } })
+            if (screen.live.mode === 'retry') {
+              setScreen({ ...screen, live: { ...screen.live, retryVerdict: markVerdict(problem, screen.live.entry) } })
+              return
+            }
+            const verdict = markVerdict(problem, screen.live.entry)
+            setScreen({
+              ...screen,
+              live: {
+                ...screen.live,
+                verdict,
+                first: screen.live.first ?? { correct: verdict === 'Correct.', seconds: secondsOf(screen.live.problemMs) },
+              },
+            })
+          }}
+          onWork={() => {
+            const problem = screen.live.problems[screen.live.index]
+            if (!problem) return
+            setScreen({
+              ...screen,
+              live: {
+                ...screen.live,
+                mode: 'guided',
+                retryVerdict: null,
+                walk: { steps: buildSteps(problem), index: 0, digits: '', message: '', entry: freshEntry(problem), signMinus: false, misses: 0 },
+              },
+            })
+          }}
+          onReveal={() => {
+            const problem = screen.live.problems[screen.live.index]
+            if (!problem) return
+            setScreen({
+              ...screen,
+              live: {
+                ...screen.live,
+                mode: 'reveal',
+                walk: { steps: buildSteps(problem), index: 0, digits: '', message: '', entry: freshEntry(problem), signMinus: false, misses: 0 },
+              },
+            })
+          }}
+          onStepDigit={(digit) => {
+            const walk = screen.live.walk
+            if (!walk) return
+            setScreen({ ...screen, live: { ...screen.live, walk: { ...walk, digits: `${walk.digits}${digit}` } } })
+          }}
+          onStepErase={() => {
+            const walk = screen.live.walk
+            if (!walk) return
+            const step = walk.steps[walk.index]
+            const next = step?.kind === 'sign' ? { ...walk, signMinus: false } : { ...walk, digits: walk.digits.slice(0, -1) }
+            setScreen({ ...screen, live: { ...screen.live, walk: next } })
+          }}
+          onStepSign={() => {
+            const walk = screen.live.walk
+            if (!walk) return
+            setScreen({ ...screen, live: { ...screen.live, walk: { ...walk, signMinus: !walk.signMinus } } })
+          }}
+          onGap={(placesToRight) => {
+            const walk = screen.live.walk
+            const step = walk?.steps[walk.index]
+            if (!walk || !step) return
+            const marked = markWalkStep(step, { type: 'point', placesToRight }, walk.misses)
+            if (marked.outcome === 'nudge') {
+              setScreen({ ...screen, live: { ...screen.live, walk: { ...walk, misses: walk.misses + 1, message: marked.message } } })
+              return
+            }
+            if (marked.outcome === 'right' || marked.outcome === 'reveal') moveWalk(screen.live, marked.message)
+          }}
+          onStepCheck={() => {
+            const walk = screen.live.walk
+            const step = walk?.steps[walk.index]
+            if (!walk || !step) return
+            const input = step.kind === 'sign' ? { type: 'sign' as const, minus: walk.signMinus } : { type: 'number' as const, digits: walk.digits }
+            const marked = markWalkStep(step, input, walk.misses)
+            if (marked.outcome === 'empty') return
+            if (marked.outcome === 'nudge') {
+              setScreen({ ...screen, live: { ...screen.live, walk: { ...walk, misses: walk.misses + 1, message: marked.message } } })
+              return
+            }
+            moveWalk(screen.live, marked.message)
+          }}
+          onShow={() => {
+            const walk = screen.live.walk
+            const step = walk?.steps[walk.index]
+            if (!walk || !step) return
+            moveWalk(screen.live, step.reveal)
           }}
           onNext={() => {
             const problem = screen.live.problems[screen.live.index]
             if (!problem || !screen.live.verdict) return
-            const results = [...screen.live.results, { problem, correct: screen.live.verdict === 'Correct.', seconds: secondsOf(screen.live.problemMs) }]
+            const counted = storedAttempt(
+              screen.live.first ?? { correct: screen.live.verdict === 'Correct.', seconds: secondsOf(screen.live.problemMs) },
+              screen.live.retryVerdict ? { correct: screen.live.retryVerdict === 'Correct.' } : null,
+            )
+            const results = [...screen.live.results, { problem, correct: counted.correct, seconds: counted.seconds }]
             if (screen.live.index + 1 >= screen.live.problems.length) {
               const live = { ...screen.live, results, verdict: null }
               const committed = commit(live, true)
@@ -534,7 +662,15 @@ export function App() {
             const next = screen.live.problems[screen.live.index + 1] as Problem
             setScreen({
               ...screen,
-              live: { ...screen.live, results, index: screen.live.index + 1, entry: freshEntry(next), verdict: null, problemMs: 0 },
+              live: {
+                ...screen.live,
+                results,
+                index: screen.live.index + 1,
+                entry: freshEntry(next),
+                verdict: null,
+                problemMs: 0,
+                ...freshWalk(),
+              },
             })
           }}
           onHome={() => {

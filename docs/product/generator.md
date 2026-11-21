@@ -113,6 +113,9 @@ Never show a problem that failed the self-check or the width check. The app's te
 
 ## 9. What goes in a set
 
+### 9.0 Retry after Not yet
+A retry (Decided by Daylan, Nov 21 2026; `marking.md` §8) shows **the same problem** again: same operands, same layout, same `work`. Nothing is drawn, the slot is not redrawn, and the set's problem list, seed and duplicate checks are unchanged.
+
 ### 9.1 Tapping one path row
 All problems come from that skill, in draw order. No shuffle is needed. This works even when that skill's operation is turned off; tapping is an explicit choice. **Proposal.**
 

@@ -2,6 +2,8 @@
 
 Sources: `../SPEC.md` (Mastery, Home, Family, Memory), `budgets.json`, `marks.json`. **Proposal** marks a default where the spec is unclear.
 
+**First try only** (Decided by Daylan, Nov 21 2026; `marking.md` §8). Everything in this file (set mastery, fluency, median time, set score, skill mastery, best run, streaks, marks) uses the first attempt at each problem only. After "Not yet." the guided Walkthrough and the one retry are untimed, not stored, and change nothing here: a problem that was Not yet stays a miss even if the retry is Correct.
+
 All dates are the device's **local calendar date** at the moment the attempt is checked, stored with the attempt as `YYYY-MM-DD` (`data-model.md`). A day changes at local midnight. A stored date is never recomputed later, so travel or a time-zone change does not rewrite history.
 
 ## 1. Set mastery

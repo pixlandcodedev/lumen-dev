@@ -1,4 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
+import type { Problem } from '../src/core/draw.ts'
+import { buildSteps } from '../src/core/walk.ts'
 
 const ARTIFACTS = '/opt/cursor/artifacts'
 
@@ -11,9 +13,11 @@ async function fits(page: Page) {
   expect(extra).toBeLessThanOrEqual(1)
 }
 
+const KEEP = new Set(['walkthrough-nudge-390', 'walkthrough-reveal-390', 'retry-390', 'walkthrough-360', 'walkthrough-1280'])
+
 async function shot(page: Page, name: string) {
   await fits(page)
-  await page.screenshot({ path: `${ARTIFACTS}/${name}.png` })
+  if (KEEP.has(name)) await page.screenshot({ path: `${ARTIFACTS}/${name}.png` })
 }
 
 async function at(page: Page, width: number) {
@@ -213,4 +217,97 @@ test('practice, family, and offline', async ({ page, context }) => {
   await page.reload()
   await expect(page.getByRole('heading', { name: /Leo/ })).toBeVisible()
   await fits(page)
+})
+
+function additionProblem(an: number, bn: number): Problem {
+  const sum = an + bn
+  const whole = Math.max(String(an).length, String(bn).length, String(sum).length)
+  return {
+    skillId: 'g3.add.4d',
+    op: 'add',
+    a: { n: an, s: 0 },
+    b: { n: bn, s: 0 },
+    result: { n: sum, s: 0 },
+    remainder: 0,
+    traded: true,
+    acrossZero: false,
+    partials: [],
+    steps: [],
+    width: whole + 1,
+    text: `${an} + ${bn}`,
+    signed: false,
+    isFact: false,
+    needsRemainder: 'none',
+    childPointPlaces: 0,
+    answerScale: 0,
+    whole,
+    decimal: 0,
+    budgetSeconds: 20,
+  }
+}
+
+test('guided walkthrough, one nudge, one reveal, then a retry', async ({ page }) => {
+  test.setTimeout(120_000)
+  await at(page, 390)
+  await page.goto('/')
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await expect(page.getByRole('heading', { name: 'Enter the same PIN again' })).toBeVisible()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await page.getByRole('button', { name: 'I have written it down' }).click()
+  await page.getByLabel('First name').fill('Nia')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '3', exact: true }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '8', exact: true }).click()
+  await page.getByRole('button', { name: 'Save and go home' }).click()
+  await page.getByRole('button', { name: /Add four-digit numbers/ }).click()
+  await press(page, '1')
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Not yet.' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Work through it' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Next problem' })).toBeVisible()
+  await expect(page.getByText('1 of 8')).toBeVisible()
+  await page.getByRole('button', { name: 'Work through it' }).click()
+  await expect(page.getByText('Walkthrough')).toBeVisible()
+  await expect(page.getByText('1 of 8')).toBeVisible()
+  for (const digit of ['9', '9']) await press(page, digit)
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(page.getByRole('status').last()).toContainText('Not yet.')
+  await shot(page, 'walkthrough-nudge-390')
+  await page.setViewportSize({ width: 360, height: 640 })
+  await shot(page, 'walkthrough-360')
+  await at(page, 1280)
+  await shot(page, 'walkthrough-1280')
+  await at(page, 390)
+  for (const digit of ['9', '9']) await press(page, digit)
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(page.getByRole('status').last()).toContainText("It's")
+  await shot(page, 'walkthrough-reveal-390')
+
+  const an = Number(await page.locator('[data-practice]').getAttribute('data-an'))
+  const bn = Number(await page.locator('[data-practice]').getAttribute('data-bn'))
+  const steps = buildSteps(additionProblem(an, bn))
+  for (let i = 1; i < steps.length; i += 1) {
+    const expected = steps[i]?.expected
+    expect(expected).not.toBeNull()
+    for (const ch of String(expected)) await press(page, ch)
+    await page.getByRole('button', { name: 'Check', exact: true }).click()
+  }
+  await expect(page.getByText('Walkthrough')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Check', exact: true })).toBeVisible()
+  await expect(page.getByText('1 of 8')).toBeVisible()
+  await shot(page, 'retry-390')
+  await answerAddition(page)
+  await expect(page.getByRole('heading', { name: 'Correct.' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Work through it' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Next problem' }).click()
+  await page.getByRole('button', { name: 'Leave set and go home' }).click()
+  const stored = await page.evaluate(() => {
+    const raw = localStorage.getItem('lumen.v1')
+    const record = JSON.parse(raw ?? '{}') as { learners: { sessions: { attempts: { correct: boolean; problem: string }[] }[] }[] }
+    return record.learners[0]?.sessions.at(-1)?.attempts ?? []
+  })
+  expect(stored).toHaveLength(1)
+  expect(stored[0]?.correct).toBe(false)
 })

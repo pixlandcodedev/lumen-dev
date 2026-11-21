@@ -57,6 +57,8 @@ export function Sheet(props: {
   grade: Grade
   locked: boolean
   onEntry: (entry: Entry) => void
+  markIndex?: number | null
+  onGap?: (placesToRight: number) => void
 }) {
   const { problem, entry, grade } = props
   if (problem.op === 'div') return <Division {...props} />
@@ -74,15 +76,17 @@ export function Sheet(props: {
     productDigits.length === 0 ? digitCount - 1 : Math.max(0, digitCount - productDigits.length - 1)
 
   const cell = (col: Col, at: number, body: JSX.Element | string, className: string, onClick?: () => void) => {
-    if (col.kind === 'point') {
+      if (col.kind === 'point') {
       const cls = pointClass(problem, entry, cols, at)
+      let right = 0
+      for (let i = at + 1; i < cols.length; i += 1) if (cols[i]?.kind === 'digit') right += 1
       return (
         <button
           type="button"
           class={cls}
           aria-label={cls.includes('fixed') || cls.includes('inert') ? undefined : 'decimal point slot'}
-          disabled={props.locked || cls.includes('inert') || cls.includes('fixed')}
-          onClick={onClick}
+          disabled={props.onGap ? false : props.locked || cls.includes('inert') || cls.includes('fixed')}
+          onClick={() => (props.onGap ? props.onGap(right) : onClick?.())}
         >
           {cls.includes('fixed') || cls.includes('placed') ? '.' : ''}
         </button>
@@ -141,11 +145,12 @@ export function Sheet(props: {
         const own = String(Math.abs(value.n)).padStart(value.s > 0 ? value.s + 1 : 1, '0')
         const fromRight = digitCount - 1 - col.index
         const ch = fromRight < own.length ? own[own.length - 1 - fromRight] : ''
-        return <span class="c">{ch ?? ''}</span>
+        return <span class={`c${props.markIndex === col.index ? ' marked' : ''}`}>{ch ?? ''}</span>
       }
       const traded =
         problem.op === 'sub' && which.startsWith('first') && (entry.scratch.find((item) => item.id === `c${col.index}`)?.digits ?? '') !== ''
-      return <span class={`c${traded ? ' traded' : ''}`}>{chars[col.index] ?? ''}</span>
+      const marked = props.markIndex === col.index ? ' marked' : ''
+      return <span class={`c${traded ? ' traded' : ''}${marked}`}>{chars[col.index] ?? ''}</span>
     })
 
   const slotRow = (
