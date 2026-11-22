@@ -123,18 +123,57 @@ header.page .wordmark { min-height: 44px; }
 }
 .locked .slot.active::after { content: none; }
 
+/* Paper cells keep the mockup size. `.sheet` must not borrow the practice column width. */
+.sheet.paper-sheet {
+  --cw: 28px;
+  --sign-w: 22px;
+  --cell-h: 38px;
+  --fs-digit: 1.5rem;
+}
+.sheet.paper-div.paper-sheet { --cw: 28px; --bracket-col: 18px; }
+.paper-div .div-grid { --cell-h: 38px; --fs-digit: 1.5rem; }
+.pp-grid { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pp { min-width: 0; max-width: 100%; }
+.sheet.paper-sheet { max-width: 100%; }
+@media (min-width: 640px) {
+  .sheet.paper-sheet {
+    --cw: 34px;
+    --sign-w: 28px;
+    --cell-h: 44px;
+    --fs-digit: 1.75rem;
+  }
+  .sheet.paper-div.paper-sheet { --cw: 34px; }
+  .paper-div .div-grid { --cell-h: 44px; --fs-digit: 1.75rem; }
+  .pp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .paper-page { padding: var(--s-3); }
+  .sheet.paper-sheet {
+    --cw: 20px;
+    --sign-w: 16px;
+    --cell-h: 32px;
+    --fs-digit: 1.05rem;
+  }
+  .sheet.paper-div.paper-sheet { --cw: 18px; --bracket-col: 12px; }
+  .paper-div .div-grid { --cell-h: 32px; --fs-digit: 1.05rem; }
+  .pp { padding: var(--s-3) 0 var(--s-4); }
+}
 @media print {
   header.page { display: none !important; }
   .paper-page,
   .paper-page .c { color: #000; }
   .pp,
   .pp-key { break-inside: avoid; page-break-inside: avoid; }
-}
-@media (max-width: 480px) {
-  .paper-page { padding: var(--s-3); }
-  .paper-sheet { --cw: 20px; --sign-w: 16px; --cell-h: 32px; --fs-digit: 1.05rem; }
-  .paper-div.paper-sheet { --cw: 16px; --bracket-col: 12px; }
-  .pp { padding: var(--s-3) 0 var(--s-4); }
+  .sheet.paper-sheet {
+    --cw: 32px;
+    --sign-w: 26px;
+    --cell-h: 36px;
+    --fs-digit: 24px;
+  }
+  .sheet.paper-div.paper-sheet { --cw: 32px; }
+  .paper-div .div-grid { --cell-h: 36px; --fs-digit: 24px; }
+  .paper-div .c { height: 36px; font-size: 24px; }
+  .paper-div .c.scratch { height: 14px; font-size: 0; }
 }
 button.toggle-inline { background: none; border: 0; font: inherit; }
 button.toggle-inline[aria-checked='true'] .toggle { background: var(--ink); border-color: var(--ink); }
