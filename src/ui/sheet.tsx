@@ -56,6 +56,8 @@ export function Sheet(props: {
   entry: Entry
   grade: Grade
   locked: boolean
+  /** Locked first try during a walkthrough: smaller, muted, not an input. */
+  quiet?: boolean
   onEntry: (entry: Entry) => void
   markIndex?: number | null
   onGap?: (placesToRight: number) => void
@@ -221,7 +223,7 @@ export function Sheet(props: {
   )
 
   return (
-    <div class={`sheet-wrap`}>
+    <div class={`sheet-wrap${props.quiet ? ' attempt-sheet' : ''}`} data-sheet={props.quiet ? 'attempt' : undefined} inert={props.quiet ? true : undefined}>
       <div class={`sheet${props.locked ? ' locked' : ''}${problem.childPointPlaces > 0 ? ' gap-points' : ''}`} style={`--tpl:${template(cols)}`}>
         {showLabels
           ? row('place labels', (col) => {
@@ -269,7 +271,7 @@ export function Sheet(props: {
   )
 }
 
-function Division(props: { problem: Problem; entry: Entry; locked: boolean; onEntry: (entry: Entry) => void }) {
+function Division(props: { problem: Problem; entry: Entry; locked: boolean; quiet?: boolean; onEntry: (entry: Entry) => void }) {
   const { problem, entry } = props
   const dividend = [...String(Math.abs(problem.a.n))]
   const divisor = [...String(Math.abs(problem.b.n))]
@@ -291,7 +293,7 @@ function Division(props: { problem: Problem; entry: Entry; locked: boolean; onEn
     )
   }
   return (
-    <div class="sheet-wrap">
+    <div class={`sheet-wrap${props.quiet ? ' attempt-sheet' : ''}`} data-sheet={props.quiet ? 'attempt' : undefined} inert={props.quiet ? true : undefined}>
       <div class={`sheet div${props.locked ? ' locked' : ''}`}>
         <div class="div-grid" style={`--tpl:${tpl}`}>
           {divisor.map((_, index) => (

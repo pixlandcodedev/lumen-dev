@@ -66,10 +66,49 @@ button.c:disabled, button.pt-slot:disabled { opacity: 1; }
 }
 .step-entry-digits { min-height: 1em; }
 
+/* Pinned bar: Home, Practice, Walkthrough, Summary, Family, and the PIN. */
+header.page {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--paper);
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid var(--rule);
+}
+header.page .topbar,
+header.page .practice-top {
+  min-height: 48px;
+  border-bottom: 0;
+  background: var(--paper);
+}
+
+/* Locked first try sits above the guided sheet, smaller and not an input. */
+.attempt-sheet {
+  zoom: 0.62;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+.attempt-sheet .c,
+.attempt-sheet .r-label,
+.attempt-sheet .c.ph {
+  color: var(--ink-3);
+}
+.attempt-sheet .line { border-top-color: var(--ink-3); }
+.attempt-sheet svg path { stroke: var(--ink-3); }
+.attempt-sheet .slot::before,
+.attempt-sheet .slot.held::before { border-bottom-color: transparent; }
+.attempt-sheet .slot::after,
+.attempt-sheet .slot.active::after,
+.attempt-sheet .c.scratch::before,
+.attempt-sheet .c.scratch::after { content: none; }
+.attempt-sheet .c.scratch.active::before { content: none; }
+
+@media print {
+  header.page { display: none !important; }
+}
+
 /* Short phones: the sheet, keypad, and Check stay inside 360×640. */
 @media (max-width: 480px) and (max-height: 860px) {
-  .practice-top { min-height: 44px; gap: var(--s-2); }
-  .back { min-height: 36px; }
   .practice { padding-top: var(--s-2); padding-bottom: var(--s-2); }
   .practice-body {
     --cell-h: 36px;
@@ -97,8 +136,8 @@ button.c:disabled, button.pt-slot:disabled { opacity: 1; }
 }
 
 @media (max-width: 480px) and (max-height: 700px) {
-  .practice-top { min-height: 36px; }
   .practice { padding-top: 2px; padding-bottom: 2px; }
+  .attempt-sheet { zoom: 0.5; }
   .practice-body {
     --cell-h: 26px;
     --fs-digit: 1rem;

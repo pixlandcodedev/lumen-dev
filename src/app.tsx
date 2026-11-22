@@ -20,6 +20,7 @@ import { dayStreak, isoDate, MARKS, masteryOf, setFluent, setMastered, median } 
 import { easyPin, formatRecovery, normalizeRecovery, pinWait, PIN_ALPHABET, recordCorrectPin, recordWrongPin, recoveryCode } from './core/pin.ts'
 import { familyOverTimeLine, recommend } from './core/recommend.ts'
 import type { AppRecord, LearnerRecord, ParentLock } from './core/storage.ts'
+import { DigitKeypad } from './ui/keypad.tsx'
 import { PracticeView, type WalkView } from './ui/practice.tsx'
 import { applyWrite, buildSteps, markWalkStep, storedAttempt } from './core/walk.ts'
 
@@ -692,22 +693,7 @@ export function App() {
 }
 
 function PinKeys(props: { onDigit: (digit: string) => void; onErase: () => void; disabled: boolean }) {
-  return (
-    <div class="keypad" role="group" aria-label="PIN digits">
-      {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
-        <button key={digit} type="button" class="key" disabled={props.disabled} onClick={() => props.onDigit(digit)}>
-          {digit}
-        </button>
-      ))}
-      <span class="key blank" aria-hidden="true" />
-      <button type="button" class="key" disabled={props.disabled} onClick={() => props.onDigit('0')}>
-        0
-      </button>
-      <button type="button" class="key word" disabled={props.disabled} onClick={props.onErase}>
-        Erase
-      </button>
-    </div>
-  )
+  return <DigitKeypad label="PIN digits" disabled={props.disabled} onDigit={props.onDigit} onErase={props.onErase} />
 }
 
 function PinDots(props: { count: number }) {
