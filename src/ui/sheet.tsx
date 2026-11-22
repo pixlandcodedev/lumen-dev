@@ -116,7 +116,7 @@ export function Sheet(props: {
       (col) => {
         if (col.kind !== 'digit') return <span class={col.kind === 'point' ? 'pt-slot inert' : 'c'} />
         const box = entry.scratch.find((item) => item.id === `${prefix}${col.index}`)
-        const active = entry.active.area === 'scratch' && entry.active.id === box?.id
+        const active = !props.locked && entry.active.area === 'scratch' && entry.active.id === box?.id
         return (
           <button
             type="button"
@@ -182,8 +182,8 @@ export function Sheet(props: {
         if (col.kind === 'point') {
           return cell(col, at, col.fixed ? '.' : '', '', undefined)
         }
-        const active = entry.active.area === area && entry.active.index === col.index
-        const held = entry.active.area === 'scratch' && entry.returnTo.area === area && entry.returnTo.index === col.index
+        const active = !props.locked && entry.active.area === area && entry.active.index === col.index
+        const held = !props.locked && entry.active.area === 'scratch' && entry.returnTo.area === area && entry.returnTo.index === col.index
         return (
           <button
             type="button"
@@ -212,7 +212,7 @@ export function Sheet(props: {
       }
       const fromRight = digitCount - 1 - col.index
       const char = fromRight < productDigits.length ? productDigits[productDigits.length - 1 - fromRight] : ''
-      const active = entry.active.area === 'product' && col.index === cursor
+      const active = !props.locked && entry.active.area === 'product' && col.index === cursor
       return (
         <button type="button" class={`c slot${active ? ' active' : ''}`} disabled={props.locked} onClick={() => props.onEntry(tapSlot(entry, 'product'))}>
           {char ?? ''}
@@ -244,7 +244,7 @@ export function Sheet(props: {
             if (col.kind !== 'digit') return <span class="c" />
             if (col.index === digitCount - 1) return <span class="c ph">0</span>
             const slot = col.index
-            const active = entry.active.area === 'partial2' && entry.active.index === slot
+            const active = !props.locked && entry.active.area === 'partial2' && entry.active.index === slot
             return (
               <button
                 type="button"
@@ -279,7 +279,7 @@ function Division(props: { problem: Problem; entry: Entry; locked: boolean; quie
   const tpl = `repeat(${divisor.length}, var(--cw)) var(--bracket-col) repeat(${dividend.length}, var(--cw))`
   const workCell = (pair: number, row: 0 | 1, index: number) => {
     const value = entry.divWork[pair * 2 + row]?.[index] ?? ''
-    const active = entry.active.area === 'divwork' && entry.active.pair === pair && entry.active.row === row && entry.active.index === index
+    const active = !props.locked && entry.active.area === 'divwork' && entry.active.pair === pair && entry.active.row === row && entry.active.index === index
     return (
       <button
         type="button"
@@ -301,8 +301,8 @@ function Division(props: { problem: Problem; entry: Entry; locked: boolean; quie
           ))}
           <span class="c" />
           {q.map((digit, index) => {
-            const active = entry.active.area === 'quotient' && entry.active.index === index
-            const held = entry.active.area === 'divwork' && entry.returnTo.area === 'quotient' && entry.returnTo.index === index
+            const active = !props.locked && entry.active.area === 'quotient' && entry.active.index === index
+            const held = !props.locked && entry.active.area === 'divwork' && entry.returnTo.area === 'quotient' && entry.returnTo.index === index
             return (
               <button
                 type="button"
@@ -357,7 +357,7 @@ function Division(props: { problem: Problem; entry: Entry; locked: boolean; quie
                 Remainder
               </span>
               {(entry.remainder ?? []).map((digit, index) => {
-                const active = entry.active.area === 'remainder' && entry.active.index === index
+                const active = !props.locked && entry.active.area === 'remainder' && entry.active.index === index
                 return (
                   <button
                     type="button"
