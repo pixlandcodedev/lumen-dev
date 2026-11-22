@@ -43,6 +43,8 @@ const KEEP = new Set([
   'home-scrolled-390x844',
   'family-scrolled-390x844',
   'family-scrolled-1280x800',
+  'pin-360x640',
+  'family-1280x800',
 ])
 
 async function shot(page: Page, name: string) {
@@ -59,6 +61,21 @@ async function press(page: Page, digit: string) {
   const pin = page.getByRole('group', { name: 'PIN digits' })
   const pad = (await practice.count()) > 0 ? practice : pin
   await pad.getByRole('button', { name: digit, exact: true }).click()
+}
+
+async function topBarTaps(page: Page) {
+  const heights = await page.locator('header.page button').evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height))
+  expect(heights.length).toBeGreaterThan(0)
+  for (const height of heights) expect(height).toBeGreaterThanOrEqual(44)
+  const bar = await page.locator('header.page .topbar, header.page .practice-top').first().boundingBox()
+  expect(bar).not.toBeNull()
+  if (!bar) return
+  expect(bar.height).toBeGreaterThanOrEqual(46)
+  expect(bar.height).toBeLessThanOrEqual(52)
+}
+
+async function wordmarkFamily(page: Page) {
+  return page.locator('.wordmark').first().evaluate((el) => getComputedStyle(el).fontFamily)
 }
 
 async function keypadMatchesPractice(page: Page) {
@@ -102,6 +119,12 @@ test('practice, family, and offline', async ({ page, context }) => {
   await at(page, 390)
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Set a parent PIN' })).toBeVisible()
+  await page.setViewportSize({ width: 360, height: 640 })
+  await fits(page)
+  await noVerticalScroll(page)
+  await inViewport(page, page.getByRole('button', { name: '0', exact: true }))
+  await inViewport(page, page.getByRole('button', { name: 'Erase', exact: true }))
+  await at(page, 390)
 
   for (const digit of ['2', '5', '8', '0']) await press(page, digit)
   await expect(page.getByRole('heading', { name: 'Enter the same PIN again' })).toBeVisible()
@@ -123,6 +146,9 @@ test('practice, family, and offline', async ({ page, context }) => {
   await page.getByRole('button', { name: 'Save and go home' }).click()
 
   await expect(page.getByRole('heading', { name: /Maya/ })).toBeVisible()
+  const homeWordmark = await wordmarkFamily(page)
+  expect(homeWordmark.toLowerCase()).toContain('serif')
+  await topBarTaps(page)
   await page.emulateMedia({ media: 'print' })
   await expect(page.locator('header.page')).toBeHidden()
   await page.emulateMedia({ media: 'screen' })
@@ -185,6 +211,7 @@ test('practice, family, and offline', async ({ page, context }) => {
   await press(page, '1')
   await page.getByRole('button', { name: 'Check', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Not yet.' })).toBeVisible()
+  await expect(page.locator('.sheet.locked .slot.active, .sheet.locked .scratch.active')).toHaveCount(0)
   await shot(page, 'not-yet-390')
   await at(page, 1280)
   await shot(page, 'not-yet-1280')
@@ -195,6 +222,7 @@ test('practice, family, and offline', async ({ page, context }) => {
     await answerAddition(page)
     if (n === 1) {
       await expect(page.getByRole('heading', { name: 'Correct.' })).toBeVisible()
+      await expect(page.locator('.sheet.locked .slot.active, .sheet.locked .scratch.active')).toHaveCount(0)
       await shot(page, 'correct-390')
       await at(page, 1280)
       await shot(page, 'correct-1280')
@@ -206,6 +234,7 @@ test('practice, family, and offline', async ({ page, context }) => {
   }
 
   await expect(page.getByRole('heading', { name: 'Not yet mastered.' })).toBeVisible()
+  expect(await wordmarkFamily(page)).toBe(homeWordmark)
   await shot(page, 'summary-390')
   await at(page, 1280)
   await shot(page, 'summary-1280')
@@ -232,13 +261,28 @@ test('practice, family, and offline', async ({ page, context }) => {
   await page.reload()
   await page.getByRole('button', { name: 'Family' }).click()
   await expect(page.getByRole('heading', { name: 'Enter the parent PIN' })).toBeVisible()
+  await page.setViewportSize({ width: 360, height: 640 })
+  await fits(page)
+  await noVerticalScroll(page)
+  await inViewport(page, page.getByRole('button', { name: '0', exact: true }))
+  await inViewport(page, page.getByRole('button', { name: 'Erase', exact: true }))
+  await inViewport(page, page.getByRole('button', { name: 'Forgot PIN?' }))
+  await shot(page, 'pin-360x640')
+  await at(page, 390)
   await shot(page, 'pin-390')
   await at(page, 1280)
   await shot(page, 'pin-1280')
   await at(page, 390)
   for (const digit of ['2', '5', '8', '0']) await press(page, digit)
   await expect(page.getByRole('heading', { name: 'Maya' })).toBeVisible({ timeout: 20_000 })
+  expect(await wordmarkFamily(page)).toBe(homeWordmark)
+  await topBarTaps(page)
   await expect(page.locator('.fam-overtime')).toContainText('All right; 1 of the last 10 over time.')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await fits(page)
+  await shot(page, 'family-1280x800')
+  await at(page, 390)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(40)
