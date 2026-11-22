@@ -80,6 +80,26 @@ async function wordmarkFamily(page: Page) {
   return page.locator('.wordmark').first().evaluate((el) => getComputedStyle(el).fontFamily)
 }
 
+async function cellsInsideSheet(page: Page) {
+  const outside = await page.evaluate(() => {
+    const sheet = document.querySelector('.paper-page')
+    if (!sheet) return 999
+    const box = sheet.getBoundingClientRect()
+    return Array.from(sheet.querySelectorAll('.pp .c')).filter((cell) => {
+      const rect = cell.getBoundingClientRect()
+      return rect.left < box.left - 1 || rect.right > box.right + 1 || rect.top < box.top - 1 || rect.bottom > box.bottom + 1
+    }).length
+  })
+  expect(outside).toBe(0)
+}
+
+async function divisionDigitsMatch(page: Page) {
+  if ((await page.locator('.paper-div .c.dd').count()) === 0) return
+  const addition = await page.locator('.pp .sheet:not(.div) .row:not(.scratch):not(.paper-ans) .c').first().evaluate((el) => getComputedStyle(el).fontSize)
+  const division = await page.locator('.paper-div .c.dd').first().evaluate((el) => getComputedStyle(el).fontSize)
+  expect(division).toBe(addition)
+}
+
 async function keypadMatchesPractice(page: Page) {
   const keys = await page.getByRole('group', { name: 'Digits' }).locator('.key').evaluateAll((nodes) =>
     nodes.map((node) => ({
@@ -196,16 +216,25 @@ test('practice, family, and offline', async ({ page, context }) => {
   await expect(page.locator('.pp-key')).toHaveCount(0)
   await page.getByRole('button', { name: 'New page' }).click()
   expect(await page.evaluate(() => localStorage.getItem('lumen.v1'))).toBe(stored)
+  await page.setViewportSize({ width: 360, height: 640 })
+  await fits(page)
+  await cellsInsideSheet(page)
+  await divisionDigitsMatch(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await fits(page)
+  await cellsInsideSheet(page)
+  await divisionDigitsMatch(page)
   await shot(page, 'paper-390x844')
   await page.setViewportSize({ width: 1280, height: 800 })
   await fits(page)
+  await cellsInsideSheet(page)
+  await divisionDigitsMatch(page)
   await shot(page, 'paper-1280x800')
   await page.emulateMedia({ media: 'print' })
   await expect(page.locator('.paper-controls')).toBeHidden()
   await expect(page.locator('header.page')).toHaveCount(0)
   await expect(page.locator('.pp-key')).toHaveCount(0)
+  await divisionDigitsMatch(page)
   await page.emulateMedia({ media: 'screen' })
   await page.getByRole('switch', { name: /Answer key/ }).click()
   await expect(page.getByRole('heading', { name: 'Enter the parent PIN' })).toBeVisible()
