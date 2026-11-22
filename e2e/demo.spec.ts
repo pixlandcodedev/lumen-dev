@@ -40,6 +40,9 @@ const KEEP = new Set([
   'practice-390x844',
   'walkthrough-360x640',
   'walkthrough-390x844',
+  'home-scrolled-390x844',
+  'family-scrolled-390x844',
+  'family-scrolled-1280x800',
 ])
 
 async function shot(page: Page, name: string) {
@@ -56,6 +59,28 @@ async function press(page: Page, digit: string) {
   const pin = page.getByRole('group', { name: 'PIN digits' })
   const pad = (await practice.count()) > 0 ? practice : pin
   await pad.getByRole('button', { name: digit, exact: true }).click()
+}
+
+async function keypadMatchesPractice(page: Page) {
+  const keys = await page.getByRole('group', { name: 'Digits' }).locator('.key').evaluateAll((nodes) =>
+    nodes.map((node) => ({
+      text: (node.textContent ?? '').trim(),
+      hidden: node.getAttribute('aria-hidden') === 'true',
+      x: node.getBoundingClientRect().x,
+      y: node.getBoundingClientRect().y,
+    })),
+  )
+  const zero = keys.find((item) => item.text === '0')
+  const erase = keys.find((item) => item.text === 'Erase')
+  const eight = keys.find((item) => item.text === '8')
+  const nine = keys.find((item) => item.text === '9')
+  const blank = keys.find((item) => item.hidden)
+  expect(zero && erase && eight && nine && blank).toBeTruthy()
+  if (!zero || !erase || !eight || !nine || !blank) return
+  expect(Math.abs(zero.x - eight.x)).toBeLessThan(12)
+  expect(Math.abs(erase.x - nine.x)).toBeLessThan(12)
+  expect(blank.x).toBeLessThan(zero.x - 8)
+  expect(zero.y).toBeGreaterThan(eight.y + 8)
 }
 
 async function answerAddition(page: Page) {
@@ -98,6 +123,39 @@ test('practice, family, and offline', async ({ page, context }) => {
   await page.getByRole('button', { name: 'Save and go home' }).click()
 
   await expect(page.getByRole('heading', { name: /Maya/ })).toBeVisible()
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('header.page')).toBeHidden()
+  await page.emulateMedia({ media: 'screen' })
+  const bar = page.locator('header.page')
+  await expect(bar).toBeVisible()
+  const barStyle = await bar.evaluate((el) => {
+    const style = getComputedStyle(el)
+    return { position: style.position, border: style.borderBottomWidth, background: style.backgroundColor, pad: style.paddingTop }
+  })
+  expect(barStyle.position).toBe('sticky')
+  expect(parseFloat(barStyle.border)).toBe(1)
+  expect(barStyle.background).toBe('rgb(243, 241, 236)')
+  expect(barStyle.pad).toBe('0px')
+  const hasSafeArea = await page.evaluate(() =>
+    Array.from(document.styleSheets).some((sheet) => {
+      try {
+        return Array.from(sheet.cssRules).some((rule) => rule.cssText.includes('safe-area-inset-top'))
+      } catch {
+        return false
+      }
+    }),
+  )
+  expect(hasSafeArea).toBe(true)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(40)
+  await fits(page)
+  await inViewport(page, bar)
+  await inViewport(page, page.getByRole('group', { name: 'View' }))
+  await inViewport(page, page.getByRole('button', { name: 'Family', exact: true }))
+  await shot(page, 'home-scrolled-390x844')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await at(page, 390)
   await shot(page, 'home-390')
   await at(page, 1280)
   await shot(page, 'home-1280')
@@ -105,6 +163,7 @@ test('practice, family, and offline', async ({ page, context }) => {
 
   await page.getByRole('button', { name: /Add four-digit numbers/ }).click()
   await expect(page.locator('[data-skill="g3.add.4d"]')).toBeVisible()
+  await keypadMatchesPractice(page)
   await shot(page, 'practice-addition-390')
   await at(page, 1280)
   await fits(page)
@@ -180,6 +239,23 @@ test('practice, family, and offline', async ({ page, context }) => {
   for (const digit of ['2', '5', '8', '0']) await press(page, digit)
   await expect(page.getByRole('heading', { name: 'Maya' })).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.fam-overtime')).toContainText('All right; 1 of the last 10 over time.')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(40)
+  await fits(page)
+  await inViewport(page, page.locator('header.page'))
+  await inViewport(page, page.getByRole('button', { name: 'Student', exact: true }))
+  await inViewport(page, page.getByRole('button', { name: 'Family', exact: true }))
+  await shot(page, 'family-scrolled-390x844')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await fits(page)
+  await inViewport(page, page.locator('header.page'))
+  await inViewport(page, page.getByRole('button', { name: 'Student', exact: true }))
+  await inViewport(page, page.getByRole('group', { name: 'View' }))
+  await shot(page, 'family-scrolled-1280x800')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await at(page, 390)
   await shot(page, 'family-390')
   await at(page, 1280)
   await shot(page, 'family-1280')
@@ -309,6 +385,16 @@ test('guided walkthrough, one nudge, one reveal, then a retry', async ({ page })
   await page.getByRole('button', { name: 'Work through it' }).click()
   await expect(page.getByText('Walkthrough')).toBeVisible()
   await expect(page.getByText('1 of 8')).toBeVisible()
+  await expect(page.locator('[data-sheet="attempt"]')).toHaveCount(1)
+  await expect(page.locator('[data-sheet="guided"]')).toHaveCount(1)
+  await expect(page.locator('.sheet')).toHaveCount(2)
+  const attemptZoom = await page.locator('[data-sheet="attempt"]').evaluate((el) => parseFloat(getComputedStyle(el).zoom))
+  expect(attemptZoom).toBeLessThan(0.9)
+  const attemptBox = await page.locator('[data-sheet="attempt"]').boundingBox()
+  const guidedBox = await page.locator('[data-sheet="guided"] .sheet').boundingBox()
+  expect(attemptBox && guidedBox && attemptBox.height < guidedBox.height).toBeTruthy()
+  await expect(page.locator('[data-sheet="attempt"] button:not([disabled])')).toHaveCount(0)
+  await keypadMatchesPractice(page)
   for (const digit of ['9', '9']) await press(page, digit)
   const stepAnswer = page.getByLabel('step answer')
   await expect(stepAnswer).toHaveText('99')

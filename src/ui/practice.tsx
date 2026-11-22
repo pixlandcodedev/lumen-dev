@@ -4,6 +4,7 @@ import type { Problem } from '../core/draw.ts'
 import { erase, hasAnswerDigit, moveScratch, toggleSign, typeDigit, typePoint, type Entry } from '../core/entry.ts'
 import type { Verdict } from '../core/mark.ts'
 import type { WalkStep } from '../core/walk.ts'
+import { DigitKeypad } from './keypad.tsx'
 import { Sheet } from './sheet.tsx'
 
 export interface WalkView {
@@ -54,7 +55,9 @@ export function PracticeView(props: {
   const point = problem.op === 'mul' && problem.childPointPlaces > 0 && problem.partials.length < 2
   const sign = problem.signed
   const last = props.index === props.total - 1
-  const step = props.walk && props.walk.index < props.walk.steps.length ? props.walk.steps[props.walk.index] : null
+  const walk = props.walk
+  const step = walk && walk.index < walk.steps.length ? walk.steps[walk.index] : null
+  const walking = Boolean(walk && step && (props.mode === 'guided' || props.mode === 'reveal'))
   const hideClock = props.mode === 'guided' || props.mode === 'retry' || props.mode === 'reveal'
 
   useEffect(() => {
@@ -160,21 +163,21 @@ export function PracticeView(props: {
             <div class="practice-head">
               <span class="eyebrow">{props.title}</span>
             </div>
-            <Sheet problem={problem} entry={props.mode === 'retry' ? entry : entry} grade={props.grade} locked={verdict !== null && props.mode !== 'retry'} onEntry={props.onEntry} />
-            {props.walk && step && (props.mode === 'guided' || props.mode === 'reveal') ? (
+            <Sheet problem={problem} entry={entry} grade={props.grade} locked={verdict !== null && props.mode !== 'retry'} quiet={walking} onEntry={props.onEntry} />
+            {walking && walk && step ? (
               <div class="walk" data-walk="" data-step={step.kind}>
                 <p class="eyebrow">Walkthrough</p>
                 {step.said ? <p class="caption">{step.said}</p> : null}
                 <p>{step.prompt}</p>
-                {props.walk.message ? (
+                {walk.message ? (
                   <p class="pin-msg" role="status">
-                    {props.walk.message}
+                    {walk.message}
                   </p>
                 ) : null}
-                <div class="walk-sheet">
+                <div class="walk-sheet" data-sheet="guided">
                   <Sheet
                     problem={problem}
-                    entry={props.walk.entry}
+                    entry={walk.entry}
                     grade={props.grade}
                     locked={props.mode === 'reveal'}
                     markIndex={step.column}
@@ -238,30 +241,13 @@ export function PracticeView(props: {
               </div>
             ) : (
               <>
-                <div class="keypad" role="group" aria-label="Digits">
-                  {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
-                    <button key={digit} type="button" class="key" onClick={() => props.onEntry(typeDigit(entry, digit))}>
-                      {digit}
-                    </button>
-                  ))}
-                  {point ? (
-                    <button type="button" class="key point-key" aria-label="Place the decimal point" onClick={() => props.onEntry(typePoint(entry))}>
-                      .
-                    </button>
-                  ) : sign ? (
-                    <button type="button" class="key sign-key" aria-label="Toggle the answer sign" onClick={() => props.onEntry(toggleSign(entry))}>
-                      −
-                    </button>
-                  ) : (
-                    <button type="button" class="key blank" tabIndex={-1} aria-hidden="true" />
-                  )}
-                  <button type="button" class="key" onClick={() => props.onEntry(typeDigit(entry, '0'))}>
-                    0
-                  </button>
-                  <button type="button" class="key word" onClick={() => props.onEntry(erase(entry))}>
-                    Erase
-                  </button>
-                </div>
+                <DigitKeypad
+                  label="Digits"
+                  onDigit={(digit) => props.onEntry(typeDigit(entry, digit))}
+                  onErase={() => props.onEntry(erase(entry))}
+                  corner={point ? 'point' : sign ? 'sign' : 'blank'}
+                  onCorner={() => props.onEntry(point ? typePoint(entry) : toggleSign(entry))}
+                />
                 <div class="check-area step-check">
                   <button type="button" class="btn btn-primary btn-block" disabled={!hasAnswerDigit(entry)} onClick={props.onCheck}>
                     Check
@@ -306,14 +292,7 @@ function StepKeys(props: {
   if (props.step.kind === 'sign') {
     return (
       <div class="check-area">
-        <div class="keypad" role="group" aria-label="Digits">
-          <button type="button" class="key sign-key" aria-label="Toggle the answer sign" onClick={props.onStepSign}>
-            −
-          </button>
-          <button type="button" class="key word" onClick={props.onStepErase}>
-            Erase
-          </button>
-        </div>
+        <DigitKeypad label="Digits" numbers={false} corner="sign" onDigit={() => undefined} onErase={props.onStepErase} onCorner={props.onStepSign} />
         <p class="caption">{props.walk?.signMinus ? 'Sign: −' : 'Sign: blank, so positive'}</p>
         <button type="button" class="btn btn-primary btn-block" onClick={props.onStepCheck}>
           Check
@@ -329,16 +308,7 @@ function StepKeys(props: {
       <div class="step-entry" aria-label="step answer">
         <span class="step-entry-digits">{props.walk?.digits ?? ''}</span>
       </div>
-      <div class="keypad" role="group" aria-label="Digits">
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((digit) => (
-          <button key={digit} type="button" class="key" onClick={() => props.onStepDigit(digit)}>
-            {digit}
-          </button>
-        ))}
-        <button type="button" class="key word" onClick={props.onStepErase}>
-          Erase
-        </button>
-      </div>
+      <DigitKeypad label="Digits" onDigit={props.onStepDigit} onErase={props.onStepErase} />
       <div class="check-area step-check">
         <button type="button" class="btn btn-primary btn-block" disabled={!props.walk?.digits} onClick={props.onStepCheck}>
           Check
