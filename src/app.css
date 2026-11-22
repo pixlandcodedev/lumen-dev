@@ -125,7 +125,20 @@ header.page .wordmark { min-height: 44px; }
 
 @media print {
   header.page { display: none !important; }
+  .paper-page,
+  .paper-page .c { color: #000; }
+  .pp,
+  .pp-key { break-inside: avoid; page-break-inside: avoid; }
 }
+@media (max-width: 480px) {
+  .paper-page { padding: var(--s-3); }
+  .paper-sheet { --cw: 20px; --sign-w: 16px; --cell-h: 32px; --fs-digit: 1.05rem; }
+  .paper-div.paper-sheet { --cw: 16px; --bracket-col: 12px; }
+  .pp { padding: var(--s-3) 0 var(--s-4); }
+}
+button.toggle-inline { background: none; border: 0; font: inherit; }
+button.toggle-inline[aria-checked='true'] .toggle { background: var(--ink); border-color: var(--ink); }
+button.toggle-inline[aria-checked='true'] .toggle i { left: 23px; background: var(--paper); }
 
 /* PIN setup and unlock fit a 360×640 phone. */
 @media (max-width: 480px) and (max-height: 700px) {
