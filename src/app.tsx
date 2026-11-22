@@ -14,6 +14,7 @@ import {
   type Skill,
 } from './core/catalog.ts'
 import { buildSet, type Problem } from './core/draw.ts'
+import { paperSet } from './core/paper.ts'
 import { createEntry, verdict as markVerdict, type Entry } from './core/entry.ts'
 import type { Verdict } from './core/mark.ts'
 import { dayStreak, isoDate, MARKS, masteryOf, setFluent, setMastered, median } from './core/mastery.ts'
@@ -21,6 +22,7 @@ import { easyPin, formatRecovery, normalizeRecovery, pinWait, PIN_ALPHABET, reco
 import { familyOverTimeLine, recommend } from './core/recommend.ts'
 import type { AppRecord, LearnerRecord, ParentLock } from './core/storage.ts'
 import { DigitKeypad } from './ui/keypad.tsx'
+import { PaperView } from './ui/paper.tsx'
 import { PracticeView, type WalkView } from './ui/practice.tsx'
 import { applyWrite, buildSteps, markWalkStep, storedAttempt } from './core/walk.ts'
 
@@ -50,7 +52,8 @@ type Screen =
   | { id: 'recovery-show'; code: string; next: 'setup' | 'family' }
   | { id: 'setup'; step: 1 | 2 | 3 | 4; draft: DraftLearner; mode: 'create' | 'edit' }
   | { id: 'home' }
-  | { id: 'pin-enter'; digits: string; message: string }
+  | { id: 'pin-enter'; digits: string; message: string; paper?: { problems: Problem[]; seed: number } }
+  | { id: 'paper'; problems: Problem[]; seed: number; key: boolean; note: string }
   | { id: 'recover-entry'; code: string; message: string }
   | { id: 'family'; note: number }
   | { id: 'practice'; live: Live }
@@ -253,6 +256,24 @@ export function App() {
     })
   }
 
+  function openPaper(seed = Math.floor(Math.random() * 0x7fffffff), key = false) {
+    if (!learner) return
+    const path = skillsByGrade(learner.grade)
+    const mastered = new Set(
+      path.filter((skill) => masteryOf(learner.skillRecent[skill.id] ?? [], budgetFor(skill)).mastered).map((skill) => skill.id),
+    )
+    const problems = paperSet(path, {
+      grade: learner.grade,
+      ops: learner.ops,
+      setSize: learner.setSize,
+      mastered,
+      seed,
+      kind: 'start',
+    })
+    if (problems.length === 0) return
+    setScreen({ id: 'paper', problems, seed, key, note: '' })
+  }
+
   async function acceptPin(pin: string, purpose: 'create' | 'change' | 'reset') {
     setBusy(true)
     try {
@@ -317,6 +338,11 @@ export function App() {
         const note = lock.failedSinceOpen
         const cleared = recordCorrectPin({ failedTries: lock.failedTries, waitUntil: null, failedSinceOpen: lock.failedSinceOpen })
         save({ ...record, parentLock: { ...lock, failedTries: cleared.failedTries, waitUntil: null, failedSinceOpen: cleared.failedSinceOpen } })
+        const paper = screen.id === 'pin-enter' ? screen.paper : undefined
+        if (paper) {
+          setScreen({ id: 'paper', problems: paper.problems, seed: paper.seed, key: true, note: '' })
+          return
+        }
         setScreen({ id: 'family', note })
       } else {
         const wrong = recordWrongPin(
@@ -327,6 +353,11 @@ export function App() {
           ...record,
           parentLock: { ...lock, failedTries: wrong.failedTries, failedSinceOpen: wrong.failedSinceOpen, waitUntil: wrong.waitUntil ? new Date(wrong.waitUntil).toISOString() : null },
         })
+        const paper = screen.id === 'pin-enter' ? screen.paper : undefined
+        if (paper) {
+          setScreen({ id: 'paper', problems: paper.problems, seed: paper.seed, key: false, note: 'That PIN is not right.' })
+          return
+        }
         setHomeNote('That PIN is not right.')
         setScreen({ id: 'home' })
       }
@@ -469,6 +500,7 @@ export function App() {
           }}
           onFamily={() => setScreen({ id: 'pin-enter', digits: '', message: '' })}
           onStart={() => startSet('start')}
+          onPaper={() => openPaper()}
           onSkill={(id) => startSet('skill', id)}
           onEdit={() => setScreen({ id: 'pin-enter', digits: '', message: '' })}
         />
@@ -484,7 +516,11 @@ export function App() {
             if (digits.length === 4) void submitEnteredPin(digits)
           }}
           onErase={() => setScreen({ ...screen, digits: screen.digits.slice(0, -1) })}
-          onBack={() => setScreen({ id: 'home' })}
+          onBack={() => {
+            if (screen.paper) setScreen({ id: 'paper', problems: screen.paper.problems, seed: screen.paper.seed, key: false, note: '' })
+            else setScreen({ id: 'home' })
+          }}
+          forKey={Boolean(screen.paper)}
           onForgot={() => setScreen({ id: 'recover-entry', code: '', message: '' })}
         />
       ) : null}
@@ -539,6 +575,20 @@ export function App() {
           }}
           onChangePin={() => setScreen({ id: 'pin-create', phase: 'a', first: '', digits: '', purpose: 'change', message: '' })}
           onNewCode={() => void rotateRecovery()}
+        />
+      ) : null}
+      {screen.id === 'paper' && learner ? (
+        <PaperView
+          grade={learner.grade}
+          ops={learner.ops}
+          problems={screen.problems}
+          keyOn={screen.key}
+          note={screen.note}
+          onHome={() => setScreen({ id: 'home' })}
+          onKeyOn={() => setScreen({ id: 'pin-enter', digits: '', message: '', paper: { problems: screen.problems, seed: screen.seed } })}
+          onKeyOff={() => setScreen({ ...screen, key: false, note: '' })}
+          onNew={() => openPaper(Math.floor(Math.random() * 0x7fffffff), screen.key)}
+          onPrint={() => window.print()}
         />
       ) : null}
       {screen.id === 'practice' && learner && screen.live.problems[screen.live.index] ? (
@@ -973,6 +1023,7 @@ function Home(props: {
   onChoose: (id: string) => void
   onFamily: () => void
   onStart: () => void
+  onPaper: () => void
   onSkill: (id: string) => void
   onEdit: () => void
 }) {
@@ -1049,6 +1100,9 @@ function Home(props: {
               <button type="button" class="btn btn-primary btn-block" onClick={props.onStart}>
                 Start practice
               </button>
+              <button type="button" class="btn btn-secondary btn-block" onClick={props.onPaper}>
+                Paper set
+              </button>
             </div>
             <p class="set-line">
               {joinOps(props.learner.ops)} · {props.learner.setSize} problems · {props.learner.timed ? 'timed' : 'untimed'} ·{' '}
@@ -1108,6 +1162,7 @@ function PinEnter(props: {
   onErase: () => void
   onBack: () => void
   onForgot: () => void
+  forKey?: boolean
 }) {
   const [tick, setTick] = useState(0)
   useEffect(() => {
@@ -1133,7 +1188,7 @@ function PinEnter(props: {
       </header>
       <main class="page pin">
         <h1 class="setup-title">Enter the parent PIN</h1>
-        <p class="setup-sub">The Family view is for grown-ups.</p>
+        <p class="setup-sub">{props.forKey ? 'To turn the answer key on.' : 'The Family view is for grown-ups.'}</p>
         <PinDots count={props.digits.length} />
         <div class="pin-msg" role="status">
           {props.busy ? 'Checking…' : seconds > 0 ? `Wait ${seconds} seconds, then try again.` : props.message}

@@ -453,6 +453,8 @@ export interface SetRequest {
   kind: 'start' | 'skill' | 'misses'
   skillId?: string
   missSkillIds?: string[]
+  /** Paper keeps the walked path order. Start practice shuffles after its first pass. */
+  order?: 'walked'
 }
 
 const OP_ORDER: Skill['op'][] = ['add', 'sub', 'mul', 'div']
@@ -556,6 +558,7 @@ export function buildSet(path: Skill[], request: SetRequest): Problem[] {
     used.add(problem.text)
     return { slot, problem }
   })
+  if (request.order === 'walked') return drawn.map((entry) => entry.problem)
   const first: Problem[] = []
   const rest: Problem[] = []
   const taken = new Set<number>()

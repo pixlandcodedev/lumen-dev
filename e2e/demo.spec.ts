@@ -45,6 +45,8 @@ const KEEP = new Set([
   'family-scrolled-1280x800',
   'pin-360x640',
   'family-1280x800',
+  'paper-390x844',
+  'paper-1280x800',
 ])
 
 async function shot(page: Page, name: string) {
@@ -186,6 +188,44 @@ test('practice, family, and offline', async ({ page, context }) => {
   await at(page, 1280)
   await shot(page, 'home-1280')
   await at(page, 390)
+
+  const stored = await page.evaluate(() => localStorage.getItem('lumen.v1'))
+  await page.getByRole('button', { name: 'Paper set' }).click()
+  await expect(page.getByRole('heading', { name: 'Lumen · Paper set' })).toBeVisible()
+  await expect(page.locator('.pp')).toHaveCount(8)
+  await expect(page.locator('.pp-key')).toHaveCount(0)
+  await page.getByRole('button', { name: 'New page' }).click()
+  expect(await page.evaluate(() => localStorage.getItem('lumen.v1'))).toBe(stored)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await fits(page)
+  await shot(page, 'paper-390x844')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await fits(page)
+  await shot(page, 'paper-1280x800')
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.paper-controls')).toBeHidden()
+  await expect(page.locator('header.page')).toHaveCount(0)
+  await expect(page.locator('.pp-key')).toHaveCount(0)
+  await page.emulateMedia({ media: 'screen' })
+  await page.getByRole('switch', { name: /Answer key/ }).click()
+  await expect(page.getByRole('heading', { name: 'Enter the parent PIN' })).toBeVisible()
+  await expect(page.getByText('To turn the answer key on.')).toBeVisible()
+  for (const digit of ['1', '1', '1', '1']) await press(page, digit)
+  await expect(page.getByText('That PIN is not right.')).toBeVisible()
+  await expect(page.locator('.pp-key')).toHaveCount(0)
+  await page.getByRole('switch', { name: /Answer key/ }).click()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await expect(page.locator('.pp-key')).toBeVisible()
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.paper-controls')).toBeHidden()
+  await expect(page.locator('.pp-key')).toBeVisible()
+  await page.pdf({ path: `${ARTIFACTS}/paper-sample.pdf`, format: 'Letter' })
+  await page.emulateMedia({ media: 'screen' })
+  await page.getByRole('switch', { name: /Answer key/ }).click()
+  await expect(page.getByRole('heading', { name: 'Enter the parent PIN' })).toHaveCount(0)
+  await expect(page.locator('.pp-key')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Home' }).click()
+  await expect(page.getByRole('heading', { name: /Maya/ })).toBeVisible()
 
   await page.getByRole('button', { name: /Add four-digit numbers/ }).click()
   await expect(page.locator('[data-skill="g3.add.4d"]')).toBeVisible()
