@@ -87,10 +87,10 @@ button.c:disabled, button.pt-slot:disabled { opacity: 1; }
   gap: var(--s-3);
   margin-top: var(--s-4);
 }
-.backup-confirm .btn {
-  min-width: 44px;
-  min-height: 44px;
-}
+.skill-pick { padding-top: var(--s-4); }
+.skill-pick .chips { margin-top: var(--s-5); }
+.pick-list { margin-top: var(--s-5); }
+.pick-list .path-row { min-height: 44px; }
 
 /* Pinned bar: Home, Practice, Walkthrough, Summary, Family, and the PIN. */
 header.page {

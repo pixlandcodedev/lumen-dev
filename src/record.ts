@@ -34,6 +34,7 @@ export function makeLearner(draft: DraftLearner, now: string): LearnerRecord {
     misses: [],
     sessions: [],
     checks: [],
+    skillPick: null,
   }
 }
 

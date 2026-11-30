@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { hashSecret, verifySecret } from './hash.ts'
 import { readStored, writeStored } from './persist.ts'
 import { applyImport, backupFileName, exportBackup, readBackup, type BackupPreview } from './core/backup.ts'
+import { childSkills, chooseSkill, PICK_GRADES, rememberPick, skillsForGrade } from './core/pick.ts'
 import { commitSession, makeLearner, opLabel, opSign, type AttemptOutcome, type DraftLearner } from './record.ts'
 import {
   budgetFor,
@@ -57,6 +58,7 @@ type Screen =
   | { id: 'paper'; problems: Problem[]; seed: number; key: boolean; note: string }
   | { id: 'recover-entry'; code: string; message: string }
   | { id: 'family'; note: number }
+  | { id: 'skill-pick'; grade: Grade }
   | { id: 'practice'; live: Live }
   | { id: 'summary'; live: Live }
 
@@ -218,7 +220,7 @@ export function App() {
   }, [screen.id])
 
   useEffect(() => {
-    if (screen.id !== 'family') return
+    if (screen.id !== 'family' && screen.id !== 'skill-pick') return
     let timer = window.setTimeout(() => setScreen({ id: 'home' }), 5 * 60 * 1000)
     const bump = () => {
       window.clearTimeout(timer)
@@ -265,7 +267,8 @@ export function App() {
 
   function startSet(kind: Live['kind'], skillId?: string) {
     if (!learner) return
-    const path = skillsByGrade(learner.grade)
+    const picked = kind === 'skill' && skillId ? chooseSkill(skillId) : null
+    const path = picked ? [picked] : childSkills(learner.grade)
     const mastered = new Set(
       path.filter((skill) => masteryOf(learner.skillRecent[skill.id] ?? [], budgetFor(skill)).mastered).map((skill) => skill.id),
     )
@@ -633,6 +636,20 @@ export function App() {
           onKeep={() => {
             setBackupPending(null)
             setBackupNote('')
+          }}
+          onOpenPick={() => setScreen({ id: 'skill-pick', grade: learner.grade })}
+        />
+      ) : null}
+      {screen.id === 'skill-pick' && learner && record.parentLock ? (
+        <SkillPick
+          grade={screen.grade}
+          onGrade={(grade) => setScreen({ id: 'skill-pick', grade })}
+          onBack={() => setScreen({ id: 'family', note: 0 })}
+          onPick={(skillId) => {
+            const updated = rememberPick(learner, skillId, nowIso())
+            if (!updated) return
+            save({ ...record, learners: record.learners.map((item) => (item.id === learner.id ? updated : item)) })
+            startSet('skill', skillId)
           }}
         />
       ) : null}
@@ -1086,7 +1103,7 @@ function Home(props: {
   onSkill: (id: string) => void
   onEdit: () => void
 }) {
-  const path = skillsByGrade(props.learner.grade)
+  const path = childSkills(props.learner.grade)
   const today = isoDate(new Date())
   return (
     <>
@@ -1331,6 +1348,7 @@ function Family(props: {
   onImportText: (text: string) => void
   onReplace: () => void
   onKeep: () => void
+  onOpenPick: () => void
 }) {
   const path = skillsByGrade(props.learner.grade)
   const rec = recommend({
@@ -1431,6 +1449,14 @@ function Family(props: {
           <button type="button" class="btn btn-primary rec-btn" onClick={() => props.onSkill(rec.skill.id)}>
             Practice this skill
           </button>
+          <button type="button" class="btn btn-secondary btn-block" onClick={props.onOpenPick}>
+            Choose a skill
+          </button>
+          {props.learner.skillPick ? (
+            <p class="caption">
+              Last chosen: {chooseSkill(props.learner.skillPick.skillId)?.name ?? props.learner.skillPick.skillId}
+            </p>
+          ) : null}
         </section>
         <div class="fam-grid">
           <div class="fam-col">
@@ -1580,6 +1606,59 @@ function Family(props: {
             </section>
           </div>
         </div>
+      </main>
+    </>
+  )
+}
+
+function SkillPick(props: {
+  grade: Grade
+  onGrade: (grade: Grade) => void
+  onBack: () => void
+  onPick: (skillId: string) => void
+}) {
+  const list = skillsForGrade(props.grade)
+  return (
+    <>
+      <header class="page">
+        <div class="topbar">
+          <button type="button" class="back" onClick={props.onBack}>
+            <span aria-hidden="true">←</span> Family
+          </button>
+          <span class="topbar-title">Choose a skill</span>
+          <span class="clock-spacer" />
+        </div>
+      </header>
+      <main class="page skill-pick">
+        <h1 class="setup-title">Choose a skill</h1>
+        <p class="setup-sub">Any grade. The set counts the same as a skill the child chooses on Home.</p>
+        <div class="chips" role="radiogroup" aria-label="Grade">
+          {PICK_GRADES.map((grade) => (
+            <button
+              key={grade}
+              type="button"
+              class="chip"
+              role="radio"
+              aria-checked={grade === props.grade}
+              onClick={() => props.onGrade(grade)}
+            >
+              {grade}
+            </button>
+          ))}
+        </div>
+        <ol class="path pick-list">
+          {list.map((skill) => (
+            <li key={skill.id}>
+              <button type="button" class="path-row" onClick={() => props.onPick(skill.id)}>
+                <span class="step num">{skill.order}</span>
+                <span>
+                  <span class="skill-name">{skill.name}</span>
+                  <span class="skill-line">{skill.line}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
       </main>
     </>
   )
