@@ -33,6 +33,7 @@ export function makeLearner(draft: DraftLearner, now: string): LearnerRecord {
     skillRecent: {},
     misses: [],
     sessions: [],
+    checks: [],
   }
 }
 
@@ -66,6 +67,7 @@ export function commitSession(
     problem: result.problem.text,
     correct: result.correct,
     seconds: result.seconds,
+    limitSeconds: result.problem.budgetSeconds,
     neededTrade: result.problem.traded,
     isFact: result.problem.isFact,
     at: input.now,
@@ -74,11 +76,13 @@ export function commitSession(
   let run = next.counters.currentRun
   for (const result of input.results) {
     const recent = next.skillRecent[result.problem.skillId] ? [...(next.skillRecent[result.problem.skillId] ?? [])] : []
+    const limitSeconds = result.problem.budgetSeconds
     recent.push({
       correct: result.correct,
       seconds: result.seconds,
       timed: input.timed,
-      ratio: result.seconds / result.problem.budgetSeconds,
+      ratio: result.seconds / limitSeconds,
+      limitSeconds,
       at: input.now,
     })
     next.skillRecent[result.problem.skillId] = recent.slice(-20)
@@ -105,7 +109,7 @@ export function commitSession(
   next.counters.bestRun = Math.max(next.counters.bestRun, run)
   if (input.localDate && !next.practiceDays.includes(input.localDate)) next.practiceDays.push(input.localDate)
   const correct = attempts.filter((item) => item.correct).length
-  const ratios = input.results.map((item) => item.seconds / item.problem.budgetSeconds)
+  const ratios = attempts.map((item) => item.seconds / item.limitSeconds)
   const fluent = setFluent(input.timed, correct, attempts.length, ratios)
   if (input.finished) {
     next.counters.finishedSets += 1

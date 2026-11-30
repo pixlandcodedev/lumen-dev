@@ -1,4 +1,4 @@
-import { loadRecord, serialize, STORAGE_KEY, type AppRecord, type LoadResult } from './core/storage.ts'
+import { BACKUP_KEY, loadRecord, serialize, STORAGE_KEY, type AppRecord, type LoadResult } from './core/storage.ts'
 
 export function readStored(now: string): LoadResult {
   let raw: string | null = null
@@ -8,6 +8,13 @@ export function readStored(now: string): LoadResult {
     raw = null
   }
   const loaded = loadRecord(raw, now)
+  if (loaded.backupRaw) {
+    try {
+      localStorage.setItem(BACKUP_KEY, loaded.backupRaw)
+    } catch {
+      /* the migrated record still opens */
+    }
+  }
   if (loaded.corruptRaw) {
     try {
       localStorage.setItem(`${STORAGE_KEY}.corrupt-${now}`, loaded.corruptRaw)

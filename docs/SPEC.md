@@ -82,3 +82,4 @@ Login (a local parent PIN for the Family view is not a login), sync, a class ros
 - Nov 21 2026, Daylan: the proposed time limits are OK as starting guesses.
 - Nov 21 2026, Daylan: go to build the first demo (private preview; Hostinger only with his OK).
 - Nov 21 2026, Daylan: after a wrong answer, the Walkthrough has the child type each step (nudges, no answer shown until two misses on a step), then the child retries the same problem; only the first try counts toward mastery.
+- Nov 29 2026, Daylan: each attempt keeps its own time limit, so retuning limits does not change past Mastered marks.

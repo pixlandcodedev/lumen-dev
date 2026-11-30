@@ -5,6 +5,8 @@ export interface AttemptLite {
   seconds: number
   timed: boolean
   at: string
+  /** Saved with the attempt. Missing only for an in-memory value that still names a fallback budget. */
+  limitSeconds?: number
 }
 
 export interface SkillMastery {
@@ -22,17 +24,24 @@ export function skillBudget(skill: Skill): number {
   return budgetFor(skill)
 }
 
+/** The limit saved on the attempt. `fallback` is only for a value that has none yet. */
+export function attemptLimit(item: AttemptLite, fallback: number): number {
+  return typeof item.limitSeconds === 'number' && item.limitSeconds > 0 ? item.limitSeconds : fallback
+}
+
 /**
  * Last `window` attempts, all right, and (when withinTime is "each") each
- * seconds <= budget. Exactly the budget counts. Fewer than `window` is not mastered.
- * Untimed attempts use the same test: hiding the clock does not change the bar.
+ * seconds <= that attempt's own limitSeconds. Exactly the limit counts.
+ * Fewer than `window` is not mastered. A later change to budgets.json does not
+ * move a stored limit. Untimed attempts use the same test.
  */
 export function masteryOf(attempts: readonly AttemptLite[], budget: number, rule = SKILL_MASTERY): SkillMastery {
   const recent = attempts.slice(-20)
   const window = recent.slice(-rule.window)
   const correct = window.filter((item) => item.correct).length
   const early = recent.length < 4
-  const over = window.filter((item) => item.seconds > budget).length
+  const limit = (item: AttemptLite) => attemptLimit(item, budget)
+  const over = window.filter((item) => item.seconds > limit(item)).length
   const allRight = window.length === rule.window && window.every((item) => item.correct)
   const overTime = allRight && over > 0 ? over : null
   let mastered = false
@@ -42,8 +51,8 @@ export function masteryOf(attempts: readonly AttemptLite[], budget: number, rule
       rule.withinTime === false
         ? true
         : rule.withinTime === 'median'
-          ? median(window.map((item) => item.seconds / budget)) <= 1
-          : window.every((item) => item.seconds <= budget)
+          ? median(window.map((item) => item.seconds / limit(item))) <= 1
+          : window.every((item) => item.seconds <= limit(item))
     mastered = misses <= rule.maxMisses && timeOk
   }
   return { mastered, recent, overTime, early, correct: recent.filter((item) => item.correct).length, total: recent.length }

@@ -306,7 +306,7 @@ describe('PIN and storage', () => {
   it('loads version 1 synchronously and rejects a corrupt record', () => {
     const now = '2026-11-21T12:00:00-07:00'
     const fresh = loadRecord(null, now)
-    expect(fresh.record.version).toBe(1)
+    expect(fresh.record.version).toBe(2)
     expect(fresh.record.parentLock).toBeNull()
     expect(validateRecord(fresh.record)).toBeNull()
     const bad = loadRecord('{', now)
