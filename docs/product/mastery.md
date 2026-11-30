@@ -41,7 +41,7 @@ The spec defines mastery for sets (§1). A path row also shows "Mastered", so a 
 
 **How it is read.** Take the skill's own attempts, newest first, from every source (single-skill sets, Start practice, misses sets; Paper never counts).
 - Fewer than `window` (10) attempts → **not mastered**.
-- Otherwise look at the last `window` attempts. The skill is **mastered** when at most `maxMisses` (0) of them are wrong **and**, because `withinTime` is `"each"`, every one of them has `seconds ≤ budget`. The budget is that skill's budget from `budgets.json` (`baseSeconds + perColumnSeconds × max(0, maxColumns − 3)`), computed with the current `budgets.json`, so tuning a budget later applies at once.
+- Otherwise look at the last `window` attempts. The skill is **mastered** when at most `maxMisses` (0) of them are wrong **and**, because `withinTime` is `"each"`, every one of them has `seconds ≤ limitSeconds`. `limitSeconds` is saved on the attempt when it is made, from that skill's budget at that time. Tuning `budgets.json` later changes new attempts only.
 - Other values the parameter allows, so a later change is still one edit: `withinTime: "median"` (median of seconds ÷ budget over the window ≤ 1.0) or `false` (accuracy only); `altWindow`/`altMaxMisses` add a second, alternative window test (null = none).
 - It is recomputed after every attempt, so a skill **can stop being mastered** when it stops holding: one wrong answer or one slow answer among the last 10 removes it until there are 10 good ones in a row again. The Family view says so plainly ("not holding").
 - Fewer than 4 attempts: the row shows **Early** and no bar (`family.md` §2).
@@ -52,7 +52,7 @@ The spec defines mastery for sets (§1). A path row also shows "Mastered", so a 
 
 **Kept separate from set mastery and fluency.** Skill mastery is not the same as §1:
 - **Set mastered** (spec Mastery): a finished set of at least 8 at 95% or better (8/8, 12/12, 19/20). Untimed sets master on accuracy alone.
-- **Set fluent**: a timed, mastered set whose **median** of seconds ÷ budget is 1.0 or less.
+- **Set fluent**: a timed, mastered set whose **median** of seconds ÷ that attempt's own `limitSeconds` is 1.0 or less. The ratio is stored with the set and is not recomputed when budgets change.
 - **Skill mastered** (this section): the skill's own last 10 attempts, all right and **each** within budget, timed or not.
 
 A set can be mastered or fluent while a skill in it is not yet mastered (for example, the skill has fewer than 10 attempts), and the reverse. The summary after a set reports only set mastery and fluency; the path row and the Family table report only skill mastery.

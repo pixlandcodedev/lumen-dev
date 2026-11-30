@@ -12,7 +12,7 @@ Sources: `../SPEC.md` (Memory, Who it is for, Setup), `../build/PLAN.md` (localS
 
 ```
 Record
-  version: 1
+  version: 2
   createdAt, updatedAt            ISO 8601 with offset
   device: { activeLearnerId }    the app always opens in the Student view (Family is behind the PIN)
   parentLock: ParentLock | null  null only before first-run PIN setup (pin.md)
@@ -31,6 +31,7 @@ Learner
   skillRecent: { [skillId]: AttemptLite[] }            last 20 per skill, newest last; must be ≥ the largest window in `SKILL_MASTERY` (`mastery.md` §2; now 10, so 20 is enough). Each entry has `correct` and `seconds`, which the rule needs
   misses: [{ problem, skillId, op, at, localDate }]    last 10 distinct, newest first
   sessions: Session[]                                  newest last, capped (§3)
+  checks: Check[]                                      diagnostic results; empty until that feature is built
 
 Session
   id, kind: "start" | "skill" | "misses"
@@ -51,6 +52,7 @@ Attempt (every field the spec names in Memory, plus when)
   problem: "5920 − 2662"      the problem as written
   correct: boolean            right or wrong
   seconds: number             0.1 s, capped at 600
+  limitSeconds: number        the time limit this attempt was judged against, saved when it was made
   neededTrade: boolean
   isFact: boolean
   at: ISO time, localDate: "YYYY-MM-DD"
@@ -65,7 +67,7 @@ ParentLock (pin.md §6; the PIN and recovery code are never stored in plain text
   failedSinceOpen             shown once on the next Family open, then reset
 
 AttemptLite (in skillRecent)
-  correct, seconds, timed, ratio (seconds / budget), at
+  correct, seconds, limitSeconds, timed, ratio (seconds / limitSeconds), at
 ```
 
 **Retries are not stored** (Decided by Daylan, Nov 21 2026; `marking.md` §8). An attempt is written once, at the first Check of a problem. The guided Walkthrough's step answers, its nudges, and the retry's answer and verdict are never written. No field or schema change.
@@ -89,7 +91,7 @@ Derived values are not stored: the day streak (from `practiceDays` and today), s
 
 ## 5. Versioning and migration
 
-- `version` is an integer. This document is version 1. No build has shipped yet, so the PIN fields are part of version 1 and need no migration. Any later change goes through the steps below.
+- `version` is an integer. This document is version 2. Version 1 records gain `limitSeconds` on every attempt (`seconds / ratio`, rounded to 0.1 s; the current budget when the ratio is missing or 0) and `checks: []`. Schema: `data-model.schema.v2.json`. On load the raw version 1 string is copied to `lumen.v1.backup` before it is rewritten.
 - The app holds an ordered list of pure functions `migrate[n]: record vN → record vN+1`. On load: parse, then apply each step from the stored version up to the app's version, validate against the schema, write back.
 - Before the first migration step, the raw old string is copied to `lumen.v1.backup`, replacing any older backup.
 - **Stored version newer than the app** (an old copy of the app opened after an update elsewhere): load read-only, show a notice in Family, never write. **Proposal.**
@@ -100,7 +102,7 @@ Derived values are not stored: the day streak (from `practiceDays` and today), s
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "createdAt": "2026-11-21T11:00:00-07:00",
   "updatedAt": "2026-11-21T16:12:40-07:00",
   "device": {"activeLearnerId": "l_maya"},
@@ -117,15 +119,16 @@ Derived values are not stored: the day streak (from `practiceDays` and today), s
     "practiceDays": ["2026-11-21"],
     "lastScore": {"correct": 11, "total": 12, "sessionId": "s_1"},
     "marks": [{"id": "first-set", "earnedAt": "2026-11-21T16:12:40-07:00", "sessionId": "s_1"}],
-    "skillRecent": {"g3.sub.4d": [{"correct": false, "seconds": 31.2, "timed": false, "ratio": 1.56, "at": "2026-11-21T16:05:10-07:00"}]},
+    "skillRecent": {"g3.sub.4d": [{"correct": false, "seconds": 31.2, "timed": false, "ratio": 1.56, "limitSeconds": 20, "at": "2026-11-21T16:05:10-07:00"}]},
     "misses": [{"problem": "5920 − 2662", "skillId": "g3.sub.4d", "op": "sub", "at": "2026-11-21T16:05:10-07:00", "localDate": "2026-11-21"}],
+    "checks": [],
     "sessions": [{
       "id": "s_1", "kind": "start", "skillIds": ["g3.add.4d", "g3.sub.4d"], "seed": 912345,
       "setSize": 12, "timed": false, "startedAt": "2026-11-21T16:00:00-07:00", "endedAt": "2026-11-21T16:12:40-07:00",
       "localDate": "2026-11-21", "finished": true, "score": {"correct": 11, "total": 12},
       "medianSeconds": 19.4, "medianRatio": 0.97, "mastered": false, "fluent": false, "newMarks": ["first-set"],
       "attempts": [{"op": "sub", "skillId": "g3.sub.4d", "problem": "5920 − 2662", "correct": false, "seconds": 31.2,
-                    "neededTrade": true, "isFact": false, "at": "2026-11-21T16:05:10-07:00", "localDate": "2026-11-21"}]
+                    "limitSeconds": 20, "neededTrade": true, "isFact": false, "at": "2026-11-21T16:05:10-07:00", "localDate": "2026-11-21"}]
     }]
   }]
 }

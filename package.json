@@ -20,6 +20,8 @@
     "@playwright/test": "^1.57.0",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^24.19.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "eslint": "^9.39.1",
     "fast-check": "^4.3.0",
     "globals": "^16.5.0",

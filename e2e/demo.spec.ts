@@ -323,6 +323,7 @@ test('practice, family, and offline', async ({ page, context }) => {
       seconds: i === 4 ? 23 : 14,
       timed: false,
       ratio: (i === 4 ? 23 : 14) / 20,
+      limitSeconds: 20,
       at: `2026-11-21T18:${String(i).padStart(2, '0')}:00.000Z`,
     }))
     localStorage.setItem('lumen.v1', JSON.stringify(record))
@@ -709,4 +710,71 @@ test('decimal point can be tapped into the right gap', async ({ page }) => {
   await retryGaps.nth((await retryGaps.count()) - retry.scale).click()
   await page.getByRole('button', { name: 'Check', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Correct.' })).toBeVisible()
+})
+
+test('a version 1 record loads with the same Mastered marks', async ({ page }) => {
+  const at = (minute: number, ratio: number) => ({
+    correct: true,
+    seconds: 24,
+    timed: true,
+    ratio,
+    at: `2026-11-21T16:${String(minute).padStart(2, '0')}:00-07:00`,
+  })
+  const record = {
+    version: 1,
+    createdAt: '2026-11-21T12:00:00-07:00',
+    updatedAt: '2026-11-21T16:20:00-07:00',
+    device: { activeLearnerId: 'l_maya' },
+    parentLock: {
+      kdf: { name: 'PBKDF2-SHA-256', iterations: 150000 },
+      pinSalt: 'q8mX2r9JkVb3T0w1Zp6YcA==',
+      pinHash: '3kq0Jw8pA1vN6yR2tB5sL9cE7uH4mQxZ0aG1dF8iK2o=',
+      recoverySalt: 'Vb3T0w1Zp6YcAq8mX2r9Jk==',
+      recoveryHash: 'yR2tB5sL9cE7uH4mQxZ0aG1dF8iK2o3kq0Jw8pA1vN=',
+      pinSetAt: '2026-11-21T12:00:00-07:00',
+      recoverySetAt: '2026-11-21T12:00:00-07:00',
+      failedTries: 0,
+      waitUntil: null,
+      failedSinceOpen: 0,
+    },
+    learners: [
+      {
+        id: 'l_maya',
+        name: 'Maya',
+        grade: '3',
+        ops: { add: true, sub: true, mul: true, div: true },
+        timed: true,
+        setSize: 8,
+        createdAt: '2026-11-21T12:00:00-07:00',
+        counters: { finishedSets: 1, currentRun: 10, bestRun: 10, tradeCorrect: 0, factCorrect: 0 },
+        practiceDays: ['2026-11-21'],
+        lastScore: { correct: 8, total: 8, sessionId: 's_1' },
+        marks: [{ id: 'first-set', earnedAt: '2026-11-21T16:20:00-07:00', sessionId: 's_1' }],
+        skillRecent: {
+          'g3.add.4d': [at(0, 0), ...Array.from({ length: 10 }, (_, i) => at(i + 1, 0.8))],
+        },
+        misses: [],
+        sessions: [],
+        checks: [],
+      },
+    ],
+  }
+  const raw = JSON.stringify(record)
+  await page.goto('/')
+  await page.evaluate((stored) => localStorage.setItem('lumen.v1', stored), raw)
+  await page.reload()
+  const row = page.getByRole('button', { name: /Add four-digit numbers/ })
+  await expect(row).toContainText('Mastered')
+  await expect(page.getByRole('heading', { name: /Maya/ })).toBeVisible()
+  const stored = await page.evaluate(() => ({
+    version: JSON.parse(localStorage.getItem('lumen.v1') ?? '{}').version as number,
+    backup: localStorage.getItem('lumen.v1.backup'),
+    limit: JSON.parse(localStorage.getItem('lumen.v1') ?? '{}').learners[0].skillRecent['g3.add.4d'][1].limitSeconds as number,
+  }))
+  expect(stored.version).toBe(2)
+  expect(stored.backup).toBe(raw)
+  expect(stored.limit).toBe(30)
+  await page.reload()
+  await expect(row).toContainText('Mastered')
+  expect(await page.evaluate(() => localStorage.getItem('lumen.v1.backup'))).toBe(raw)
 })

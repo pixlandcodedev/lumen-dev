@@ -176,13 +176,15 @@ describe('storage migration', () => {
       practiceDays: ['2026-11-21'],
       lastScore: null,
       marks: [],
+      checks: [],
       skillRecent: {},
       misses: [],
       sessions: [],
     }
     const raw = JSON.stringify({ version: 0, createdAt: now, updatedAt: now, learners: [learner] })
     const loaded = loadRecord(raw, now)
-    expect(loaded.record.version).toBe(1)
+    expect(loaded.record.version).toBe(2)
+    expect(loaded.record.learners[0]?.checks).toEqual([])
     expect(loaded.record.learners[0]?.name).toBe('Maya')
     expect(loaded.record.learners[0]?.counters.finishedSets).toBe(1)
     expect(validateRecord(loaded.record)).toBeNull()
