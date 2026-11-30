@@ -892,3 +892,66 @@ test('backup export and import at 360, 390, and 1280', async ({ page }) => {
   expect(keys.previous).toContain('Noah')
   expect(exported).not.toContain('pinHash')
 })
+
+test('a parent can choose a skill from another grade', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await expect(page.getByRole('heading', { name: 'Enter the same PIN again' })).toBeVisible()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await page.getByRole('button', { name: 'I have written it down' }).click()
+  await page.getByLabel('First name').fill('Maya')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '3', exact: true }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '8', exact: true }).click()
+  await page.getByRole('button', { name: 'Save and go home' }).click()
+  await expect(page.getByRole('heading', { name: /Maya/ })).toBeVisible()
+  await expect(page.locator('.path button')).toHaveCount(10)
+  await expect(page.getByRole('button', { name: 'Choose a skill' })).toHaveCount(0)
+
+  for (const [width, height] of [
+    [360, 640],
+    [390, 844],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.getByRole('button', { name: 'Family' }).click()
+    for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+    await page.getByRole('button', { name: 'Choose a skill' }).click()
+    await expect(page.getByRole('heading', { name: 'Choose a skill' })).toBeVisible()
+    const chips = page.getByRole('radio')
+    await expect(chips).toHaveCount(9)
+    for (let i = 0; i < 9; i += 1) {
+      const box = await chips.nth(i).boundingBox()
+      expect(box).not.toBeNull()
+      expect(box!.width).toBeGreaterThanOrEqual(44)
+      expect(box!.height).toBeGreaterThanOrEqual(44)
+    }
+    await fits(page)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.screenshot({ path: `/opt/cursor/artifacts/skill-pick-${width}.png` })
+    await page.getByRole('radio', { name: '6', exact: true }).click()
+    await page.getByRole('button', { name: /Long division by a two-digit number/ }).click()
+    await expect(page.locator('[data-skill="g6.div.long2d"]')).toBeVisible()
+    await page.getByRole('button', { name: 'Leave set and go home' }).click()
+    await expect(page.locator('.path button')).toHaveCount(10)
+    await expect(page.getByRole('button', { name: 'Choose a skill' })).toHaveCount(0)
+    await expect(page.locator('[data-skill="g6.div.long2d"]')).toHaveCount(0)
+  }
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Family' }).click()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await expect(page.getByText('Last chosen: Long division by a two-digit number')).toBeVisible()
+  const stored = await page.evaluate(() => {
+    const record = JSON.parse(localStorage.getItem('lumen.v1') ?? '{}') as {
+      learners: { skillPick?: { skillId: string }; sessions: { skillIds: string[]; kind: string }[] }[]
+    }
+    return record.learners[0]
+  })
+  expect(stored?.skillPick?.skillId).toBe('g6.div.long2d')
+  expect(stored?.sessions.some((session) => session.kind === 'skill' && session.skillIds.includes('g6.div.long2d'))).toBe(true)
+})

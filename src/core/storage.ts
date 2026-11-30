@@ -73,6 +73,8 @@ export interface LearnerRecord {
   sessions: SessionRecord[]
   /** Diagnostic results. Empty until that feature is built. */
   checks: unknown[]
+  /** Last skill a parent chose for this learner, any grade. Absent on older records. */
+  skillPick?: { skillId: string; at: string } | null
 }
 
 export interface AppRecord {
