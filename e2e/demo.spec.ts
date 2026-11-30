@@ -612,12 +612,35 @@ test('decimal point can be tapped into the right gap', async ({ page }) => {
     await page.setViewportSize({ width, height: width === 360 ? 640 : width === 390 ? 844 : 800 })
     await openDecimal()
     const pointKey = page.getByRole('button', { name: 'Place the decimal point' })
-    await expect(pointKey).toBeVisible()
+    const keyBox = await pointKey.boundingBox()
+    expect(keyBox && keyBox.width >= 44 && keyBox.height >= 44).toBeTruthy()
     await inViewport(page, pointKey)
-    const { scale, text } = await digitsOf()
-    await typeDigits(text)
+    const check = page.getByRole('button', { name: 'Check', exact: true })
+    await inViewport(page, check)
+    await inViewport(page, page.getByRole('group', { name: 'Digits' }))
+    const fits = await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1)
+    expect(fits).toBe(true)
     const gaps = page.locator('.row.answer button[aria-label="decimal point slot"]')
     const count = await gaps.count()
+    expect(count).toBeGreaterThan(0)
+    for (let i = 0; i < count; i += 1) {
+      const box = await gaps.nth(i).boundingBox()
+      expect(box && box.width >= 44 && box.height >= 44).toBeTruthy()
+    }
+    const taps = await page.evaluate(() => {
+      const owns = (selector: string) =>
+        Array.from(document.querySelectorAll(selector)).every((el) => {
+          const rect = el.getBoundingClientRect()
+          const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+          return Boolean(hit && (hit === el || el.contains(hit)))
+        })
+      return { digits: owns('.row.answer button.c.slot'), gaps: owns('.row.answer button.pt-slot') }
+    })
+    expect(taps.digits).toBe(true)
+    expect(taps.gaps).toBe(true)
+    await page.screenshot({ path: `build/decimal-tap-${width}.png` })
+    const { scale, text } = await digitsOf()
+    await typeDigits(text)
     const correct = count - scale
     expect(correct).toBeGreaterThan(0)
     await gaps.nth(correct - 1).click()
