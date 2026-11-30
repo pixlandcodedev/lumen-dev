@@ -2,7 +2,10 @@ import { useEffect, useState } from 'preact/hooks'
 import { hashSecret, verifySecret } from './hash.ts'
 import { readStored, writeStored } from './persist.ts'
 import { applyImport, backupFileName, exportBackup, readBackup, type BackupPreview } from './core/backup.ts'
+import { checkProblems } from './core/check.ts'
+import { answerCheck, discardCheck, finishCheck, latestFinished, startCheck, typedAnswer, unfinishedCheck } from './core/check-plan.ts'
 import { childSkills, chooseSkill, PICK_GRADES, rememberPick, skillsForGrade } from './core/pick.ts'
+import type { CheckForm } from './core/storage.ts'
 import { commitSession, makeLearner, opLabel, opSign, type AttemptOutcome, type DraftLearner } from './record.ts'
 import {
   budgetFor,
@@ -26,6 +29,7 @@ import type { AppRecord, LearnerRecord, ParentLock } from './core/storage.ts'
 import { DigitKeypad } from './ui/keypad.tsx'
 import { PaperView } from './ui/paper.tsx'
 import { PracticeView, type WalkView } from './ui/practice.tsx'
+import { CheckResults } from './ui/check-view.tsx'
 import { applyWrite, buildSteps, markWalkStep, storedAttempt } from './core/walk.ts'
 
 type Live = {
@@ -59,6 +63,9 @@ type Screen =
   | { id: 'recover-entry'; code: string; message: string }
   | { id: 'family'; note: number }
   | { id: 'skill-pick'; grade: Grade }
+  | { id: 'check'; form: CheckForm; checkId: string; index: number; entry: Entry }
+  | { id: 'check-done' }
+  | { id: 'check-results' }
   | { id: 'practice'; live: Live }
   | { id: 'summary'; live: Live }
 
@@ -220,7 +227,7 @@ export function App() {
   }, [screen.id])
 
   useEffect(() => {
-    if (screen.id !== 'family' && screen.id !== 'skill-pick') return
+    if (screen.id !== 'family' && screen.id !== 'skill-pick' && screen.id !== 'check-results') return
     let timer = window.setTimeout(() => setScreen({ id: 'home' }), 5 * 60 * 1000)
     const bump = () => {
       window.clearTimeout(timer)
@@ -307,6 +314,66 @@ export function App() {
         ...freshWalk(),
       },
     })
+  }
+
+  function storeLearner(updated: LearnerRecord) {
+    save({ ...record, learners: record.learners.map((item) => (item.id === updated.id ? updated : item)) })
+  }
+
+  function openCheck(form: CheckForm) {
+    if (!learner) return
+    const open = unfinishedCheck(learner)
+    if (open && open.form === form && open.grade === learner.grade) {
+      resumeCheck(open.id)
+      return
+    }
+    const id = `c_${crypto.randomUUID()}`
+    const updated = startCheck(learner, form, id, nowIso(), isoDate(new Date()))
+    storeLearner(updated)
+    const problem = checkProblems(learner.grade, form)[0]
+    if (!problem) return
+    setScreen({ id: 'check', form, checkId: id, index: 0, entry: freshEntry(problem) })
+  }
+
+  function resumeCheck(checkId: string) {
+    if (!learner) return
+    const check = learner.checks.find((item) => item.id === checkId)
+    if (!check) return
+    const problems = checkProblems(check.grade, check.form)
+    const index = check.items.length
+    if (index >= problems.length) {
+      storeLearner(finishCheck(learner, checkId, nowIso()))
+      setScreen({ id: 'check-done' })
+      return
+    }
+    const problem = problems[index]
+    if (!problem) return
+    setScreen({ id: 'check', form: check.form, checkId, index, entry: freshEntry(problem) })
+  }
+
+  function submitCheck(screenCheck: Extract<Screen, { id: 'check' }>) {
+    if (!learner) return
+    const problems = checkProblems(learner.grade, screenCheck.form)
+    const problem = problems[screenCheck.index]
+    if (!problem) return
+    const item = {
+      skillId: problem.skillId,
+      problem: problem.text,
+      answer: typedAnswer(problem, screenCheck.entry),
+      correct: markVerdict(problem, screenCheck.entry) === 'Correct.',
+    }
+    let updated = answerCheck(learner, screenCheck.checkId, item)
+    const next = screenCheck.index + 1
+    if (next >= problems.length) {
+      updated = finishCheck(updated, screenCheck.checkId, nowIso())
+      storeLearner(updated)
+      setScreen({ id: 'check-done' })
+      return
+    }
+    storeLearner(updated)
+    const following = problems[next]
+    if (!following) return
+    setScreen({ id: 'check', form: screenCheck.form, checkId: screenCheck.checkId, index: next, entry: freshEntry(following) })
   }
 
   function openPaper(seed = Math.floor(Math.random() * 0x7fffffff), key = false) {
@@ -638,6 +705,12 @@ export function App() {
             setBackupNote('')
           }}
           onOpenPick={() => setScreen({ id: 'skill-pick', grade: learner.grade })}
+          onBeginCheck={(form) => openCheck(form)}
+          onResumeCheck={(checkId) => resumeCheck(checkId)}
+          onDiscardCheck={(checkId) => {
+            storeLearner(discardCheck(learner, checkId))
+          }}
+          onResults={() => setScreen({ id: 'check-results' })}
         />
       ) : null}
       {screen.id === 'skill-pick' && learner && record.parentLock ? (
@@ -651,6 +724,59 @@ export function App() {
             save({ ...record, learners: record.learners.map((item) => (item.id === learner.id ? updated : item)) })
             startSet('skill', skillId)
           }}
+        />
+      ) : null}
+      {screen.id === 'check' && learner ? (
+        <PracticeView
+          grade={learner.grade}
+          timed={false}
+          title="Check"
+          index={screen.index}
+          total={checkProblems(learner.grade, screen.form).length}
+          done={checkProblems(learner.grade, screen.form).map((_, index) => index < screen.index)}
+          problem={checkProblems(learner.grade, screen.form)[screen.index] as Problem}
+          entry={screen.entry}
+          verdict={null}
+          setMs={0}
+          mode="solve"
+          walk={null}
+          retryVerdict={null}
+          onEntry={(entry) => setScreen({ ...screen, entry })}
+          onCheck={() => submitCheck(screen)}
+          onNext={() => undefined}
+          onHome={() => setScreen({ id: 'family', note: 0 })}
+          onWork={() => undefined}
+          onReveal={() => undefined}
+          onStepDigit={() => undefined}
+          onStepErase={() => undefined}
+          onStepCheck={() => undefined}
+          onStepSign={() => undefined}
+          onGap={() => undefined}
+          onShow={() => undefined}
+        />
+      ) : null}
+      {screen.id === 'check-done' ? (
+        <>
+          <header class="page">
+            <div class="topbar">
+              <button type="button" class="back" onClick={() => setScreen({ id: 'family', note: 0 })}>
+                <span aria-hidden="true">←</span> Family
+              </button>
+              <span class="clock-spacer" />
+              <span class="clock-spacer" />
+            </div>
+          </header>
+          <main class="page">
+            <h1 class="setup-title">Done.</h1>
+          </main>
+        </>
+      ) : null}
+      {screen.id === 'check-results' && learner ? (
+        <CheckResults
+          beginning={latestFinished(learner, 'beginning', learner.grade)}
+          ending={latestFinished(learner, 'ending', learner.grade)}
+          onPractice={(skillId) => startSet('skill', skillId)}
+          onBack={() => setScreen({ id: 'family', note: 0 })}
         />
       ) : null}
       {screen.id === 'paper' && learner ? (
@@ -1349,6 +1475,10 @@ function Family(props: {
   onReplace: () => void
   onKeep: () => void
   onOpenPick: () => void
+  onBeginCheck: (form: CheckForm) => void
+  onResumeCheck: (checkId: string) => void
+  onDiscardCheck: (checkId: string) => void
+  onResults: () => void
 }) {
   const path = skillsByGrade(props.learner.grade)
   const rec = recommend({
@@ -1432,6 +1562,34 @@ function Family(props: {
               </button>
             </div>
           ) : null}
+        </section>
+        <section aria-label="Check-up">
+          <h2 class="sec-h">Check-up</h2>
+          <p class="caption">A fixed check. It does not change Mastered.</p>
+          {unfinishedCheck(props.learner) ? (
+            <div class="actions">
+              <p class="caption">
+                A {unfinishedCheck(props.learner)?.form} check is not finished.
+              </p>
+              <button type="button" class="btn btn-secondary btn-block" onClick={() => props.onResumeCheck(unfinishedCheck(props.learner)?.id ?? '')}>
+                Resume
+              </button>
+              <button type="button" class="btn btn-quiet btn-block" onClick={() => props.onDiscardCheck(unfinishedCheck(props.learner)?.id ?? '')}>
+                Discard
+              </button>
+            </div>
+          ) : null}
+          <div class="actions">
+            <button type="button" class="btn btn-secondary btn-block" onClick={() => props.onBeginCheck('beginning')}>
+              Beginning check
+            </button>
+            <button type="button" class="btn btn-secondary btn-block" onClick={() => props.onBeginCheck('ending')}>
+              Ending check
+            </button>
+            <button type="button" class="btn btn-quiet btn-block" onClick={props.onResults}>
+              See the check
+            </button>
+          </div>
         </section>
         <section class="rec" aria-label="Recommendation">
           <p class="eyebrow">Next</p>

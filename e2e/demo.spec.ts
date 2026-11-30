@@ -955,3 +955,93 @@ test('a parent can choose a skill from another grade', async ({ page }) => {
   expect(stored?.skillPick?.skillId).toBe('g6.div.long2d')
   expect(stored?.sessions.some((session) => session.kind === 'skill' && session.skillIds.includes('g6.div.long2d'))).toBe(true)
 })
+
+test('a parent can run a diagnostic check', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await expect(page.getByRole('heading', { name: 'Enter the same PIN again' })).toBeVisible()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await page.getByRole('button', { name: 'I have written it down' }).click()
+  await page.getByLabel('First name').fill('Maya')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '4', exact: true }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '8', exact: true }).click()
+  await page.getByRole('button', { name: 'Save and go home' }).click()
+  await expect(page.getByRole('heading', { name: /Maya/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Beginning check' })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Family' }).click()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await page.getByRole('button', { name: 'Beginning check' }).click()
+  await expect(page.getByText('1 of 22')).toBeVisible()
+  await expect(page.getByText('Not yet.')).toHaveCount(0)
+
+  for (const [width, height] of [
+    [360, 640],
+    [390, 844],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await fits(page)
+    await page.screenshot({ path: `/opt/cursor/artifacts/check-${width}.png` })
+  }
+
+  await press(page, '1')
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(page.getByText('2 of 22')).toBeVisible()
+  await expect(page.getByText('Not yet.')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Work through it' })).toHaveCount(0)
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Family' }).click()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await page.getByRole('button', { name: 'Resume' }).click()
+  await expect(page.getByText('2 of 22')).toBeVisible()
+  await page.getByRole('button', { name: 'Leave set and go home' }).click()
+  await page.getByRole('button', { name: 'Discard' }).click()
+  await expect(page.getByRole('button', { name: 'Resume' })).toHaveCount(0)
+
+  await page.evaluate(() => {
+    const record = JSON.parse(localStorage.getItem('lumen.v1') ?? '{}') as { learners: { checks: unknown[]; grade: string }[] }
+    const learner = record.learners[0]
+    if (!learner) throw new Error('missing learner')
+    learner.checks.push({
+      id: 'c_done',
+      form: 'beginning',
+      grade: '4',
+      startedAt: '2026-11-29T16:00:00.000Z',
+      endedAt: '2026-11-29T16:05:00.000Z',
+      localDate: '2026-11-29',
+      items: [
+        { skillId: 'g3.add.4d', problem: '1000 + 2000', answer: '3000', correct: true },
+        { skillId: 'g3.add.4d', problem: '1000 + 2001', answer: '3002', correct: false },
+        { skillId: 'g3.sub.4d', problem: '5000 − 1000', answer: '4000', correct: true },
+      ],
+    })
+    localStorage.setItem('lumen.v1', JSON.stringify(record))
+  })
+  await page.reload()
+  await page.getByRole('button', { name: 'Family' }).click()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await page.getByRole('button', { name: 'See the check' }).click()
+  for (const [width, height] of [
+    [360, 640],
+    [390, 844],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await expect(page.getByText('One problem can be a slip.')).toBeVisible()
+    await expect(page.getByText('Looks solid')).toBeVisible()
+    await expect(page.getByText('Check this one')).toBeVisible()
+    await expect(page.getByText('1000 + 2001')).toBeVisible()
+    await expect(page.getByText('Answer: 3002')).toBeVisible()
+    await expect(page.getByText('Not done yet.').first()).toBeVisible()
+    await fits(page)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.screenshot({ path: `/opt/cursor/artifacts/check-results-${width}.png` })
+  }
+})
