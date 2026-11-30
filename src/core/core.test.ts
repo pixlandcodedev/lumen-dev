@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
 import { budgetFor, hasScratch, scratchRows, skillById, skills, SKILL_MASTERY } from './catalog.ts'
 import { drawMany, drawProblem, operandDigitRules, selfCheck } from './draw.ts'
-import { createEntry, erase, hasAnswerDigit, moveScratch, tapScratch, toggleSign, typeDigit, typePoint, verdict } from './entry.ts'
+import { createEntry, erase, hasAnswerDigit, moveScratch, placePoint, tapScratch, toggleSign, typeDigit, typePoint, verdict } from './entry.ts'
 import { fixedFromDigits, mark, readQuotient } from './mark.ts'
 import { masteryOf, median, setFluent, setMastered } from './mastery.ts'
 import { cmpBound } from './num.ts'
@@ -152,6 +152,26 @@ describe('marking and input', () => {
     entry = erase(entry)
     expect(entry.product?.pointPlaces).toBeNull()
     expect(entry.product?.digits).toBe('10')
+  })
+
+  it('moves a decimal point to the tapped gap and rejects a wrong gap or a bare point', () => {
+    const base = drawProblem(skillById('g4.mul.dec1d'), rngFromSeed(2))
+    const ten = { ...base, a: { n: 25, s: 1 }, b: { n: 4, s: 0 }, result: { n: 100, s: 1 }, childPointPlaces: 1, partials: [100] }
+    expect(mark(ten, { product: { digits: '10', pointPlaces: null } })).toBe('Correct.')
+    expect(mark(ten, { product: { digits: '100', pointPlaces: 1 } })).toBe('Correct.')
+    expect(mark(ten, { product: { digits: '100', pointPlaces: 2 } })).toBe('Not yet.')
+    expect(mark(ten, { product: { digits: '1000', pointPlaces: 2 } })).toBe('Not yet.')
+    expect(mark(ten, { product: { digits: '10', pointPlaces: 0 } })).toBe('Not yet.')
+    const six = { ...base, a: { n: 15, s: 2 }, b: { n: 4, s: 0 }, result: { n: 60, s: 2 }, childPointPlaces: 2, partials: [60] }
+    expect(mark(six, { product: { digits: '6', pointPlaces: 1 } })).toBe('Correct.')
+    expect(mark(six, { product: { digits: '06', pointPlaces: 1 } })).toBe('Correct.')
+    expect(mark(six, { product: { digits: '060', pointPlaces: 2 } })).toBe('Correct.')
+    let entry = createEntry(ten, 'one')
+    for (const ch of ['0', '0', '1']) entry = typeDigit(entry, ch)
+    entry = placePoint(entry, 1)
+    expect(verdict(ten, entry)).toBe('Correct.')
+    entry = placePoint(entry, 2)
+    expect(verdict(ten, entry)).toBe('Not yet.')
   })
 
   it('types a quotient left to right from the leftmost slot', () => {

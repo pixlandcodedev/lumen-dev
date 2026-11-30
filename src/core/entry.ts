@@ -150,10 +150,18 @@ export function typeDigit(entry: Entry, digit: string): Entry {
 
 export function typePoint(entry: Entry): Entry {
   if (!entry.product || entry.active.area !== 'product') return entry
+  return placePoint(entry, entry.product.digits.length)
+}
+
+/** Move the decimal point to a gap. `placesToRight` is how many typed digits sit to its right. */
+export function placePoint(entry: Entry, placesToRight: number): Entry {
+  if (!entry.product) return entry
   const next = clone(entry)
   if (!next.product) return next
+  next.active = { area: 'product' }
+  next.returnTo = { area: 'product' }
   next.productLog.push({ k: 'p', prev: next.product.pointPlaces })
-  next.product.pointPlaces = next.product.digits.length
+  next.product.pointPlaces = placesToRight
   next.pointSticky = true
   return next
 }
