@@ -214,7 +214,9 @@ export function Sheet(props: {
             disabled={props.onGap ? false : props.locked || cls.includes('inert') || cls.includes('fixed')}
             onClick={() => (props.onGap ? props.onGap(right) : props.onEntry(placePoint(entry, right)))}
           >
-            {cls.includes('fixed') || cls.includes('placed') ? '.' : ''}
+            <span class="pt-mark" aria-hidden="true">
+              {cls.includes('placed') ? '.' : ''}
+            </span>
           </button>
         )
       }

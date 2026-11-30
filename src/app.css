@@ -203,8 +203,8 @@ button.toggle-inline[aria-checked='true'] .toggle i { left: 23px; background: va
     --scratch-h: 24px;
     --scratch-box: 16px;
     --fs-scratch: 0.8rem;
-    --key-h: 40px;
-    --btn-h: 42px;
+    --key-h: 44px;
+    --btn-h: 44px;
     --fs-key: 1.15rem;
   }
   .sheet-wrap,
@@ -231,13 +231,42 @@ button.toggle-inline[aria-checked='true'] .toggle i { left: 23px; background: va
     --scratch-h: 18px;
     --scratch-box: 14px;
     --fs-scratch: 0.7rem;
-    --key-h: 36px;
-    --btn-h: 36px;
+    --key-h: 44px;
+    --btn-h: 44px;
     --fs-key: 1rem;
   }
   .progress { gap: 2px; }
   .walk p { font-size: 0.75rem; }
-  .keypad { gap: 3px; margin-top: 2px; }
+  .keypad { gap: 4px; margin-top: 2px; }
   .step-check { margin-top: 2px; }
   .check-area { gap: 2px; }
+}
+
+/* Decimal-place taps stay 44×44, centered on the gap. The side inset keeps the hit off the middle of each digit cell; the visible mark stays a narrow tick. */
+.row.answer > button.pt-slot:not(.inert):not(.fixed) {
+  align-self: start;
+  width: 44px;
+  height: max(44px, var(--cell-h));
+  min-height: 44px;
+  margin: 0 -22px;
+  clip-path: inset(0 4px);
+}
+.row.answer > button.c.slot {
+  align-self: start;
+  height: var(--cell-h);
+}
+.row.answer > button.pt-slot:not(.inert):not(.fixed) .pt-mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--cell-h);
+  pointer-events: none;
+}
+.row.answer > button.pt-slot:not(.fixed):not(.placed):not(.inert)::before {
+  top: calc(var(--cell-h) / 2);
+  margin-top: -6px;
 }
