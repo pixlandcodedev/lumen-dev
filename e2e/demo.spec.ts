@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 import type { Problem } from '../src/core/draw.ts'
 import { buildSteps } from '../src/core/walk.ts'
 
@@ -777,4 +778,117 @@ test('a version 1 record loads with the same Mastered marks', async ({ page }) =
   await page.reload()
   await expect(row).toContainText('Mastered')
   expect(await page.evaluate(() => localStorage.getItem('lumen.v1.backup'))).toBe(raw)
+})
+
+test('backup export and import at 360, 390, and 1280', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await expect(page.getByRole('heading', { name: 'Enter the same PIN again' })).toBeVisible()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await page.getByRole('button', { name: 'I have written it down' }).click()
+  await page.getByLabel('First name').fill('Maya')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '4', exact: true }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '8', exact: true }).click()
+  await page.getByRole('button', { name: 'Save and go home' }).click()
+  await expect(page.getByRole('heading', { name: /Maya/ })).toBeVisible()
+  await page.evaluate(() => {
+    const record = JSON.parse(localStorage.getItem('lumen.v1') ?? '{}') as {
+      learners: { skillRecent: Record<string, unknown[]> }[]
+    }
+    const at = '2026-11-29T16:00:00.000Z'
+    const learner = record.learners[0]
+    if (!learner) throw new Error('missing learner')
+    learner.skillRecent['g4.add.5d'] = Array.from({ length: 10 }, () => ({
+      correct: true,
+      seconds: 10,
+      timed: false,
+      ratio: 10 / 30,
+      limitSeconds: 30,
+      at,
+    }))
+    localStorage.setItem('lumen.v1', JSON.stringify(record))
+  })
+  await page.reload()
+  await page.getByRole('button', { name: 'Family' }).click()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  const skill = page.locator('.fam-skills li', { hasText: 'Add five-digit numbers' })
+  await expect(skill).toContainText('Mastered')
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Export progress' }).click(),
+  ])
+  const exported = readFileSync(await download.path(), 'utf8')
+  expect(exported).not.toContain('pinHash')
+  expect(exported).not.toContain('pinSalt')
+  expect(exported).not.toContain('recoveryHash')
+  expect(exported).not.toContain('recoverySalt')
+
+  for (const [width, height] of [
+    [360, 640],
+    [390, 844],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.locator('#backup-file').setInputFiles({
+      name: 'bad.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{'),
+    })
+    await expect(page.getByText('This file could not be read.')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Maya' })).toBeVisible()
+    await expect(skill).toContainText('Mastered')
+    await page.locator('#backup-file').setInputFiles({
+      name: 'lumen-backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(exported),
+    })
+    const replace = page.getByRole('button', { name: 'Replace progress' })
+    const keep = page.getByRole('button', { name: 'Keep current progress' })
+    await expect(page.getByText('1 learner, last used')).toBeVisible()
+    await replace.scrollIntoViewIfNeeded()
+    for (const button of [replace, keep]) {
+      const box = await button.boundingBox()
+      expect(box).not.toBeNull()
+      expect(box!.width).toBeGreaterThanOrEqual(44)
+      expect(box!.height).toBeGreaterThanOrEqual(44)
+    }
+    await page.screenshot({ path: `/opt/cursor/artifacts/backup-confirm-${width}.png` })
+    await keep.click()
+    await expect(replace).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Maya' })).toBeVisible()
+  }
+
+  await page.evaluate(() => {
+    const record = JSON.parse(localStorage.getItem('lumen.v1') ?? '{}') as { learners: { name: string }[] }
+    const learner = record.learners[0]
+    if (!learner) throw new Error('missing learner')
+    learner.name = 'Noah'
+    localStorage.setItem('lumen.v1', JSON.stringify(record))
+  })
+  await page.reload()
+  await page.getByRole('button', { name: 'Family' }).click()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await expect(page.getByRole('heading', { name: 'Noah' })).toBeVisible()
+  await page.locator('#backup-file').setInputFiles({
+    name: 'lumen-backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(exported),
+  })
+  await page.getByRole('button', { name: 'Replace progress' }).click()
+  await expect(page.getByRole('heading', { name: 'Maya' })).toBeVisible()
+  await expect(page.locator('.fam-skills li', { hasText: 'Add five-digit numbers' })).toContainText('Mastered')
+  const keys = await page.evaluate(() => ({
+    live: localStorage.getItem('lumen.v1') ?? '',
+    previous: localStorage.getItem('lumen.v2.backup') ?? '',
+  }))
+  expect(keys.live).toContain('Maya')
+  expect(keys.live).toContain('pinHash')
+  expect(keys.previous).toContain('Noah')
+  expect(exported).not.toContain('pinHash')
 })

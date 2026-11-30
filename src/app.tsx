@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { hashSecret, verifySecret } from './hash.ts'
 import { readStored, writeStored } from './persist.ts'
+import { applyImport, backupFileName, exportBackup, readBackup, type BackupPreview } from './core/backup.ts'
 import { commitSession, makeLearner, opLabel, opSign, type AttemptOutcome, type DraftLearner } from './record.ts'
 import {
   budgetFor,
@@ -133,6 +134,8 @@ export function App() {
   const [homeNote, setHomeNote] = useState('')
   const [switchOpen, setSwitchOpen] = useState(false)
   const [removeId, setRemoveId] = useState<string | null>(null)
+  const [backupNote, setBackupNote] = useState('')
+  const [backupPending, setBackupPending] = useState<BackupPreview | null>(null)
 
   const learner = activeLearner(record)
 
@@ -141,6 +144,53 @@ export function App() {
     const stamped = { ...next, updatedAt: nowIso() }
     writeStored(stamped)
     setRecord(stamped)
+  }
+
+  function downloadBackup() {
+    const exportedAt = nowIso()
+    const file = exportBackup(record, exportedAt)
+    const blob = new Blob([JSON.stringify(file)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = backupFileName(exportedAt)
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  function considerImport(text: string) {
+    if (readOnly) {
+      setBackupNote('This record is open read-only.')
+      setBackupPending(null)
+      return
+    }
+    const result = readBackup(text, nowIso())
+    if (!result.ok) {
+      setBackupNote(result.message)
+      setBackupPending(null)
+      return
+    }
+    setBackupNote('')
+    setBackupPending(result.preview)
+  }
+
+  function replaceWithImport() {
+    if (!backupPending || readOnly) return
+    const applied = applyImport(record, backupPending.record)
+    try {
+      localStorage.setItem(applied.backupKey, applied.backupRaw)
+    } catch {
+      /* the new record still replaces the old one */
+    }
+    writeStored(applied.record)
+    setRecord(applied.record)
+    setBackupPending(null)
+    setBackupNote('')
+    if (!applied.record.parentLock) {
+      setScreen({ id: 'pin-create', phase: 'a', first: '', digits: '', purpose: 'create', message: '' })
+    } else if (applied.record.learners.length === 0) {
+      setScreen({ id: 'setup', step: 1, draft: draftFor('3'), mode: 'create' })
+    }
   }
 
   useEffect(() => {
@@ -575,6 +625,15 @@ export function App() {
           }}
           onChangePin={() => setScreen({ id: 'pin-create', phase: 'a', first: '', digits: '', purpose: 'change', message: '' })}
           onNewCode={() => void rotateRecovery()}
+          backupNote={backupNote}
+          backupSummary={backupPending?.summary ?? ''}
+          onExport={downloadBackup}
+          onImportText={considerImport}
+          onReplace={replaceWithImport}
+          onKeep={() => {
+            setBackupPending(null)
+            setBackupNote('')
+          }}
         />
       ) : null}
       {screen.id === 'paper' && learner ? (
@@ -1266,6 +1325,12 @@ function Family(props: {
   onRemove: (id: string) => void
   onChangePin: () => void
   onNewCode: () => void
+  backupNote: string
+  backupSummary: string
+  onExport: () => void
+  onImportText: (text: string) => void
+  onReplace: () => void
+  onKeep: () => void
 }) {
   const path = skillsByGrade(props.learner.grade)
   const rec = recommend({
@@ -1307,6 +1372,49 @@ function Family(props: {
             </button>
           </p>
         </div>
+        <section aria-label="Backup">
+          <h2 class="sec-h">Backup</h2>
+          <p class="caption">Save all progress to a file, or bring a file back. The file does not include the PIN. The PIN on this device stays.</p>
+          <div class="actions">
+            <button type="button" class="btn btn-secondary btn-block" onClick={props.onExport}>
+              Export progress
+            </button>
+            <button type="button" class="btn btn-secondary btn-block" onClick={() => document.getElementById('backup-file')?.click()}>
+              Import progress
+            </button>
+          </div>
+          <input
+            id="backup-file"
+            class="file-input"
+            type="file"
+            accept="application/json,.json"
+            aria-hidden="true"
+            tabindex={-1}
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0]
+              event.currentTarget.value = ''
+              if (!file) return
+              void file.text().then(props.onImportText)
+            }}
+          />
+          {props.backupNote ? (
+            <p class="notice" role="status">
+              {props.backupNote}
+            </p>
+          ) : null}
+          {props.backupSummary ? (
+            <div class="backup-confirm" role="group" aria-label="Confirm import">
+              <p>{props.backupSummary}</p>
+              <p>Replace the progress on this device with this file?</p>
+              <button type="button" class="btn btn-primary btn-block" onClick={props.onReplace}>
+                Replace progress
+              </button>
+              <button type="button" class="btn btn-secondary btn-block" onClick={props.onKeep}>
+                Keep current progress
+              </button>
+            </div>
+          ) : null}
+        </section>
         <section class="rec" aria-label="Recommendation">
           <p class="eyebrow">Next</p>
           <p class="rec-line">

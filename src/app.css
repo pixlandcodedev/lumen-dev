@@ -72,6 +72,26 @@ button.c:disabled, button.pt-slot:disabled { opacity: 1; }
 }
 .step-entry-digits { min-height: 1em; }
 
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+.backup-confirm {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+.backup-confirm .btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 /* Pinned bar: Home, Practice, Walkthrough, Summary, Family, and the PIN. */
 header.page {
   position: sticky;
