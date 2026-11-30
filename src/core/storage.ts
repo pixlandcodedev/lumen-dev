@@ -1,4 +1,23 @@
-import { budgetFor, skillById } from './catalog.ts'
+import { budgetFor, skillById, type Grade } from './catalog.ts'
+
+export type CheckForm = 'beginning' | 'ending'
+
+export interface CheckItemRecord {
+  skillId: string
+  problem: string
+  answer: string
+  correct: boolean
+}
+
+export interface CheckRecord {
+  id: string
+  form: CheckForm
+  grade: Grade
+  startedAt: string
+  endedAt: string | null
+  localDate: string
+  items: CheckItemRecord[]
+}
 
 export interface ParentLock {
   kdf: { name: 'PBKDF2-SHA-256'; iterations: number }
@@ -71,8 +90,8 @@ export interface LearnerRecord {
   skillRecent: Record<string, SkillRecentAttempt[]>
   misses: { problem: string; skillId: string; op: AttemptRecord['op']; at: string; localDate: string }[]
   sessions: SessionRecord[]
-  /** Diagnostic results. Empty until that feature is built. */
-  checks: unknown[]
+  /** Diagnostic results. Kept apart from practice and Mastered. */
+  checks: CheckRecord[]
   /** Last skill a parent chose for this learner, any grade. Absent on older records. */
   skillPick?: { skillId: string; at: string } | null
 }

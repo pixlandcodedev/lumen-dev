@@ -87,6 +87,15 @@ button.c:disabled, button.pt-slot:disabled { opacity: 1; }
   gap: var(--s-3);
   margin-top: var(--s-4);
 }
+.check-results { padding-top: var(--s-4); }
+.check-list { list-style: none; margin: var(--s-5) 0 0; padding: 0; display: grid; gap: var(--s-4); }
+.check-list li { border-top: 1px solid var(--rule-soft); padding-top: var(--s-3); }
+.check-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin-top: var(--s-2); }
+.check-solid, .check-flag { margin: 4px 0 0; }
+.check-detail { margin: 4px 0 0; overflow-wrap: anywhere; }
+.backup-confirm .btn,
+.check-results .btn { min-width: 44px; min-height: 44px; }
+.check-results .btn { margin-top: var(--s-2); }
 .skill-pick { padding-top: var(--s-4); }
 .skill-pick .chips { margin-top: var(--s-5); }
 .pick-list { margin-top: var(--s-5); }
