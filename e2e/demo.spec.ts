@@ -571,3 +571,119 @@ test('guided walkthrough, one nudge, one reveal, then a retry', async ({ page })
   expect(stored).toHaveLength(1)
   expect(stored[0]?.correct).toBe(false)
 })
+
+test('decimal point can be tapped into the right gap', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await expect(page.getByRole('heading', { name: 'Enter the same PIN again' })).toBeVisible()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await page.getByRole('button', { name: 'I have written it down' }).click()
+  await page.getByLabel('First name').fill('Maya')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '4', exact: true }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '8', exact: true }).click()
+  await page.getByRole('button', { name: 'Save and go home' }).click()
+
+  async function openDecimal() {
+    await page.getByRole('button', { name: /Multiply a decimal by one digit/ }).click()
+    await page.locator('[data-skill="g4.mul.dec1d"]').waitFor()
+  }
+
+  async function digitsOf() {
+    const box = page.locator('[data-practice]')
+    const an = Number(await box.getAttribute('data-an'))
+    const as = Number(await box.getAttribute('data-as'))
+    const bn = Number(await box.getAttribute('data-bn'))
+    const bs = Number(await box.getAttribute('data-bs'))
+    const scale = as + bs
+    const text = String(an * bn).padStart(scale + 1, '0')
+    return { an, as, bn, bs, scale, text }
+  }
+
+  async function typeDigits(text: string) {
+    for (const ch of [...text].reverse()) await press(page, ch)
+  }
+
+  for (const width of [360, 390, 1280]) {
+    await page.setViewportSize({ width, height: width === 360 ? 640 : width === 390 ? 844 : 800 })
+    await openDecimal()
+    const pointKey = page.getByRole('button', { name: 'Place the decimal point' })
+    await expect(pointKey).toBeVisible()
+    await inViewport(page, pointKey)
+    const { scale, text } = await digitsOf()
+    await typeDigits(text)
+    const gaps = page.locator('.row.answer button[aria-label="decimal point slot"]')
+    const count = await gaps.count()
+    const correct = count - scale
+    expect(correct).toBeGreaterThan(0)
+    await gaps.nth(correct - 1).click()
+    await expect(page.locator('.row.answer .pt-slot.placed')).toHaveCount(1)
+    await page.getByRole('button', { name: 'Check', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Not yet.' })).toBeVisible()
+    await page.getByRole('button', { name: 'Next problem' }).click()
+    const again = await digitsOf()
+    await typeDigits(again.text)
+    const nextGaps = page.locator('.row.answer button[aria-label="decimal point slot"]')
+    const nextCount = await nextGaps.count()
+    await nextGaps.nth(nextCount - again.scale).click()
+    await expect(page.locator('.row.answer .pt-slot.placed')).toHaveCount(1)
+    if (width === 390) await page.screenshot({ path: 'build/decimal-gap-390.png' })
+    await page.getByRole('button', { name: 'Check', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Correct.' })).toBeVisible()
+    await page.getByRole('button', { name: 'Leave set and go home' }).click()
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openDecimal()
+  const { an, as, bn, bs, scale, text } = await digitsOf()
+  await typeDigits(text)
+  const gaps = page.locator('.row.answer button[aria-label="decimal point slot"]')
+  await gaps.nth((await gaps.count()) - scale - 1).click()
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await page.getByRole('button', { name: 'Work through it' }).click()
+  await expect(page.getByText('Walkthrough')).toBeVisible()
+  const steps = buildSteps({
+    skillId: 'g4.mul.dec1d',
+    op: 'mul',
+    a: { n: an, s: as },
+    b: { n: bn, s: bs },
+    result: { n: an * bn, s: as + bs },
+    remainder: 0,
+    traded: false,
+    acrossZero: false,
+    partials: [an * bn],
+    steps: [],
+    width: 4,
+    text: '',
+    signed: false,
+    isFact: false,
+    needsRemainder: 'none',
+    childPointPlaces: scale,
+    answerScale: as,
+    whole: 2,
+    decimal: scale,
+    budgetSeconds: 20,
+  })
+  for (const step of steps) {
+    if (step.kind === 'point') {
+      const walkGaps = page.locator('.walk-sheet .row.answer button[aria-label="decimal point slot"]')
+      const walkCount = await walkGaps.count()
+      await walkGaps.nth(walkCount - (step.pointPlaces ?? scale)).click()
+      break
+    }
+    expect(step.expected).not.toBeNull()
+    for (const ch of String(step.expected)) await press(page, ch)
+    await page.getByRole('button', { name: 'Check', exact: true }).click()
+  }
+  await expect(page.getByText('Walkthrough')).toHaveCount(0)
+  const retry = await digitsOf()
+  await typeDigits(retry.text)
+  const retryGaps = page.locator('.row.answer button[aria-label="decimal point slot"]')
+  await retryGaps.nth((await retryGaps.count()) - retry.scale).click()
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Correct.' })).toBeVisible()
+})

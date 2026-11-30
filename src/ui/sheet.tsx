@@ -1,7 +1,7 @@
 import type { JSX } from 'preact'
 import type { Grade } from '../core/catalog.ts'
 import type { Problem } from '../core/draw.ts'
-import { focusWork, tapScratch, tapSlot, toggleSign, typePoint, type Entry } from '../core/entry.ts'
+import { focusWork, placePoint, tapScratch, tapSlot, toggleSign, type Entry } from '../core/entry.ts'
 import { pow10, type Num } from '../core/num.ts'
 
 const PLACES = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands']
@@ -204,9 +204,17 @@ export function Sheet(props: {
       if (col.kind === 'sign' || col.kind === 'nsign') return <span class="c" />
       if (col.kind === 'point') {
         const cls = pointClass(problem, entry, cols, at)
+        let right = 0
+        for (let i = at + 1; i < cols.length; i += 1) if (cols[i]?.kind === 'digit') right += 1
         return (
-          <button type="button" class={cls} aria-label="decimal point slot" disabled={props.locked} onClick={() => props.onEntry(typePoint(tapSlot(entry, 'product')))}>
-            {cls.includes('placed') ? '.' : ''}
+          <button
+            type="button"
+            class={cls}
+            aria-label={cls.includes('fixed') || cls.includes('inert') ? undefined : 'decimal point slot'}
+            disabled={props.onGap ? false : props.locked || cls.includes('inert') || cls.includes('fixed')}
+            onClick={() => (props.onGap ? props.onGap(right) : props.onEntry(placePoint(entry, right)))}
+          >
+            {cls.includes('fixed') || cls.includes('placed') ? '.' : ''}
           </button>
         )
       }
