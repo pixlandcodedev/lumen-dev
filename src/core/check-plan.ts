@@ -92,6 +92,11 @@ function cellFor(result: SkillResult | undefined, finished: boolean): CompareCel
   return { label: result.label, wrong: result.wrong }
 }
 
+export function unfinishedCheckLine(form: 'beginning' | 'ending'): string {
+  const article = form === 'ending' ? 'An' : 'A'
+  return `${article} ${form} check is not finished.`
+}
+
 export function unfinishedCheck(learner: LearnerRecord): CheckRecord | null {
   return [...learner.checks].reverse().find((item) => item.endedAt === null) ?? null
 }

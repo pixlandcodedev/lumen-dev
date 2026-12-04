@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { skillsByGrade, type Grade } from '../src/core/catalog.ts'
+import type { Grade } from '../src/core/catalog.ts'
 import { checkSkills } from '../src/core/check-plan.ts'
 import { drawProblem, selfCheck } from '../src/core/draw.ts'
 import { rngFromSeed } from '../src/core/rng.ts'
