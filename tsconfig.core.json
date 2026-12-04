@@ -18,6 +18,6 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/core/**/*.ts"],
+  "include": ["src/core/**/*.ts", "src/core/structured-clone.d.ts"],
   "exclude": ["src/core/**/*.test.ts"]
 }

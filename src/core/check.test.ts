@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { exportBackup, readBackup } from './backup.ts'
 import { checkProblems } from './check.ts'
-import { checkSkills, compareChecks, discardCheck, earliestFlagged, finishCheck, answerCheck, scoreCheck, startCheck, typedAnswer } from './check-plan.ts'
+import { checkSkills, compareChecks, discardCheck, earliestFlagged, finishCheck, answerCheck, scoreCheck, startCheck, typedAnswer, unfinishedCheckLine } from './check-plan.ts'
 import { skillById, skillsByGrade, type Grade } from './catalog.ts'
 import { selfCheck } from './draw.ts'
 import { createEntry, typeDigit, verdict } from './entry.ts'
@@ -72,6 +72,8 @@ describe('diagnostic scoring', () => {
     expect(scored[0]?.wrong).toHaveLength(1)
     expect(scored[1]?.label).toBe('Looks solid')
     expect(earliestFlagged(scored)).toBe('g3.add.4d')
+    expect(unfinishedCheckLine('ending')).toBe('An ending check is not finished.')
+    expect(unfinishedCheckLine('beginning')).toBe('A beginning check is not finished.')
     const compared = compareChecks(
       { id: 'c1', form: 'beginning', grade: '4', startedAt: now, endedAt: now, localDate: '2026-11-29', items },
       null,
@@ -96,9 +98,7 @@ describe('diagnostic scoring', () => {
     const resumed = next.checks[0]?.items.length
     expect(resumed).toBe(1)
     next = finishCheck(next, 'c1', now)
-    const { checks: _beforeChecks, ...beforeRest } = before
-    const { checks: _afterChecks, ...afterRest } = next
-    expect(afterRest).toEqual(beforeRest)
+    expect({ ...next, checks: [] }).toEqual({ ...before, checks: [] })
     expect(next.skillRecent).toEqual(before.skillRecent)
     const dropped = discardCheck(answerCheck(startCheck(learner, 'ending', 'c2', now, '2026-11-29'), 'c2', { skillId: 'g4.add.5d', problem: '3 + 3', answer: '6', correct: true }), 'c2')
     expect(dropped.checks).toEqual([])

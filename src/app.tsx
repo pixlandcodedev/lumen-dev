@@ -3,8 +3,9 @@ import { hashSecret, verifySecret } from './hash.ts'
 import { readStored, writeStored } from './persist.ts'
 import { applyImport, backupFileName, exportBackup, readBackup, type BackupPreview } from './core/backup.ts'
 import { checkProblems } from './core/check.ts'
-import { answerCheck, discardCheck, finishCheck, latestFinished, startCheck, typedAnswer, unfinishedCheck } from './core/check-plan.ts'
+import { answerCheck, discardCheck, finishCheck, latestFinished, startCheck, typedAnswer, unfinishedCheck, unfinishedCheckLine } from './core/check-plan.ts'
 import { childSkills, chooseSkill, PICK_GRADES, rememberPick, skillsForGrade } from './core/pick.ts'
+import { gateNavigation, type GateScreen } from './core/gate.ts'
 import type { CheckForm } from './core/storage.ts'
 import { commitSession, makeLearner, opLabel, opSign, type AttemptOutcome, type DraftLearner } from './record.ts'
 import {
@@ -31,6 +32,11 @@ import { PaperView } from './ui/paper.tsx'
 import { PracticeView, type WalkView } from './ui/practice.tsx'
 import { CheckResults } from './ui/check-view.tsx'
 import { applyWrite, buildSteps, markWalkStep, storedAttempt } from './core/walk.ts'
+
+function gateKind(next: Screen): GateScreen {
+  if (next.id === 'setup') return next.mode === 'edit' ? 'setup-edit' : 'setup-create'
+  return next.id
+}
 
 type Live = {
   id: string
@@ -139,6 +145,7 @@ export function App() {
   const [readOnly] = useState(boot.readOnly)
   const [notice, setNotice] = useState(boot.notice)
   const [screen, setScreen] = useState<Screen>(opening(boot.record))
+  const [unlocked, setUnlocked] = useState(false)
   const [busy, setBusy] = useState(false)
   const [homeNote, setHomeNote] = useState('')
   const [switchOpen, setSwitchOpen] = useState(false)
@@ -227,14 +234,18 @@ export function App() {
   }, [screen.id])
 
   useEffect(() => {
-    if (screen.id !== 'family' && screen.id !== 'skill-pick' && screen.id !== 'check-results') return
-    let timer = window.setTimeout(() => setScreen({ id: 'home' }), 5 * 60 * 1000)
+    if (!unlocked) return
+    let timer = window.setTimeout(lockAndLeave, 5 * 60 * 1000)
     const bump = () => {
       window.clearTimeout(timer)
-      timer = window.setTimeout(() => setScreen({ id: 'home' }), 5 * 60 * 1000)
+      timer = window.setTimeout(lockAndLeave, 5 * 60 * 1000)
     }
     const onHide = () => {
       if (document.visibilityState === 'hidden') bump()
+    }
+    function lockAndLeave() {
+      setUnlocked(false)
+      setScreen({ id: 'home' })
     }
     window.addEventListener('pointerdown', bump)
     document.addEventListener('visibilitychange', onHide)
@@ -243,7 +254,17 @@ export function App() {
       window.removeEventListener('pointerdown', bump)
       document.removeEventListener('visibilitychange', onHide)
     }
-  }, [screen.id])
+  }, [unlocked])
+
+  useEffect(() => {
+    const decision = gateNavigation(unlocked, gateKind(screen))
+    if (decision.redirect) {
+      setUnlocked(false)
+      setScreen({ id: 'pin-enter', digits: '', message: '' })
+      return
+    }
+    if (decision.unlocked !== unlocked) setUnlocked(decision.unlocked)
+  }, [screen, unlocked])
 
   function outcomes(live: Live): AttemptOutcome[] {
     const problem = live.problems[live.index]
@@ -460,9 +481,11 @@ export function App() {
         save({ ...record, parentLock: { ...lock, failedTries: cleared.failedTries, waitUntil: null, failedSinceOpen: cleared.failedSinceOpen } })
         const paper = screen.id === 'pin-enter' ? screen.paper : undefined
         if (paper) {
+          setUnlocked(false)
           setScreen({ id: 'paper', problems: paper.problems, seed: paper.seed, key: true, note: '' })
           return
         }
+        setUnlocked(true)
         setScreen({ id: 'family', note })
       } else {
         const wrong = recordWrongPin(
@@ -594,7 +617,13 @@ export function App() {
       {screen.id === 'recovery-show' ? (
         <RecoveryShow
           code={screen.code}
-          onDone={() => setScreen(screen.next === 'setup' ? { id: 'setup', step: 1, draft: draftFor('3'), mode: 'create' } : { id: 'family', note: 0 })}
+          onDone={() => {
+            if (screen.next === 'setup') setScreen({ id: 'setup', step: 1, draft: draftFor('3'), mode: 'create' })
+            else {
+              setUnlocked(true)
+              setScreen({ id: 'family', note: 0 })
+            }
+          }}
         />
       ) : null}
       {screen.id === 'setup' ? (
@@ -744,7 +773,7 @@ export function App() {
           onEntry={(entry) => setScreen({ ...screen, entry })}
           onCheck={() => submitCheck(screen)}
           onNext={() => undefined}
-          onHome={() => setScreen({ id: 'family', note: 0 })}
+          onHome={() => setScreen({ id: 'home' })}
           onWork={() => undefined}
           onReveal={() => undefined}
           onStepDigit={() => undefined}
@@ -759,8 +788,8 @@ export function App() {
         <>
           <header class="page">
             <div class="topbar">
-              <button type="button" class="back" onClick={() => setScreen({ id: 'family', note: 0 })}>
-                <span aria-hidden="true">←</span> Family
+              <button type="button" class="back" onClick={() => setScreen({ id: 'home' })}>
+                <span aria-hidden="true">←</span> Home
               </button>
               <span class="clock-spacer" />
               <span class="clock-spacer" />
@@ -1569,7 +1598,7 @@ function Family(props: {
           {unfinishedCheck(props.learner) ? (
             <div class="actions">
               <p class="caption">
-                A {unfinishedCheck(props.learner)?.form} check is not finished.
+                {unfinishedCheckLine(unfinishedCheck(props.learner)?.form ?? 'beginning')}
               </p>
               <button type="button" class="btn btn-secondary btn-block" onClick={() => props.onResumeCheck(unfinishedCheck(props.learner)?.id ?? '')}>
                 Resume

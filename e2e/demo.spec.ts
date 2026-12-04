@@ -641,11 +641,20 @@ test('decimal point can be tapped into the right gap', async ({ page }) => {
     expect(taps.digits).toBe(true)
     expect(taps.gaps).toBe(true)
     await page.screenshot({ path: `build/decimal-tap-${width}.png` })
-    const { scale, text } = await digitsOf()
-    await typeDigits(text)
-    const correct = count - scale
+    let drawn = await digitsOf()
+    let gapCount = count
+    let correct = gapCount - drawn.scale
+    for (let attempt = 0; correct <= 0 && attempt < 12; attempt += 1) {
+      await page.getByRole('button', { name: 'Leave set and go home' }).click()
+      await openDecimal()
+      drawn = await digitsOf()
+      gapCount = await page.locator('.row.answer button[aria-label="decimal point slot"]').count()
+      correct = gapCount - drawn.scale
+    }
     expect(correct).toBeGreaterThan(0)
-    await gaps.nth(correct - 1).click()
+    await typeDigits(drawn.text)
+    const answerGaps = page.locator('.row.answer button[aria-label="decimal point slot"]')
+    await answerGaps.nth(correct - 1).click()
     await expect(page.locator('.row.answer .pt-slot.placed')).toHaveCount(1)
     await page.getByRole('button', { name: 'Check', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Not yet.' })).toBeVisible()
@@ -664,10 +673,19 @@ test('decimal point can be tapped into the right gap', async ({ page }) => {
 
   await page.setViewportSize({ width: 390, height: 844 })
   await openDecimal()
-  const { an, as, bn, bs, scale, text } = await digitsOf()
-  await typeDigits(text)
+  let walk = await digitsOf()
+  let walkCorrect = (await page.locator('.row.answer button[aria-label="decimal point slot"]').count()) - walk.scale
+  for (let attempt = 0; walkCorrect <= 0 && attempt < 12; attempt += 1) {
+    await page.getByRole('button', { name: 'Leave set and go home' }).click()
+    await openDecimal()
+    walk = await digitsOf()
+    walkCorrect = (await page.locator('.row.answer button[aria-label="decimal point slot"]').count()) - walk.scale
+  }
+  expect(walkCorrect).toBeGreaterThan(0)
+  const { an, as, bn, bs, scale } = walk
+  await typeDigits(walk.text)
   const gaps = page.locator('.row.answer button[aria-label="decimal point slot"]')
-  await gaps.nth((await gaps.count()) - scale - 1).click()
+  await gaps.nth(walkCorrect - 1).click()
   await page.getByRole('button', { name: 'Check', exact: true }).click()
   await page.getByRole('button', { name: 'Work through it' }).click()
   await expect(page.getByText('Walkthrough')).toBeVisible()
@@ -1002,6 +1020,10 @@ test('a parent can run a diagnostic check', async ({ page }) => {
   await page.getByRole('button', { name: 'Resume' }).click()
   await expect(page.getByText('2 of 22')).toBeVisible()
   await page.getByRole('button', { name: 'Leave set and go home' }).click()
+  await expect(page.getByRole('heading', { name: /Maya/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Discard' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Family' }).click()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
   await page.getByRole('button', { name: 'Discard' }).click()
   await expect(page.getByRole('button', { name: 'Resume' })).toHaveCount(0)
 
@@ -1044,4 +1066,92 @@ test('a parent can run a diagnostic check', async ({ page }) => {
     await page.evaluate(() => window.scrollTo(0, 0))
     await page.screenshot({ path: `/opt/cursor/artifacts/check-results-${width}.png` })
   }
+})
+
+test('leaving a check never opens Family without the PIN', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await expect(page.getByRole('heading', { name: 'Enter the same PIN again' })).toBeVisible()
+  for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+  await page.getByRole('button', { name: 'I have written it down' }).click()
+  await page.getByLabel('First name').fill('Maya')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '4', exact: true }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: '8', exact: true }).click()
+  await page.getByRole('button', { name: 'Save and go home' }).click()
+  await expect(page.getByRole('heading', { name: /Maya/ })).toBeVisible()
+
+  async function lockedOut() {
+    await expect(page.getByRole('button', { name: 'Discard' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Export progress' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Import progress' })).toHaveCount(0)
+  }
+
+  async function enterFamily() {
+    await page.getByRole('button', { name: 'Family' }).click()
+    await expect(page.getByRole('heading', { name: 'Enter the parent PIN' })).toBeVisible()
+    await lockedOut()
+    for (const digit of ['2', '5', '8', '0']) await press(page, digit)
+    await expect(page.getByRole('heading', { name: 'Maya' })).toBeVisible()
+  }
+
+  for (const [width, height] of [
+    [360, 640],
+    [390, 844],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await enterFamily()
+    await page.getByRole('button', { name: 'Beginning check' }).click()
+    await expect(page.getByText('1 of 22')).toBeVisible()
+    await page.getByRole('button', { name: 'Leave set and go home' }).click()
+    await expect(page.getByRole('heading', { name: /Maya/ })).toBeVisible()
+    await lockedOut()
+
+    await enterFamily()
+    await page.evaluate(() => {
+      const record = JSON.parse(localStorage.getItem('lumen.v1') ?? '{}') as {
+        learners: { checks: { endedAt: string | null; items: unknown[] }[] }[]
+      }
+      const check = [...(record.learners[0]?.checks ?? [])].reverse().find((item) => item.endedAt === null)
+      if (!check) throw new Error('missing check')
+      check.items = Array.from({ length: 21 }, () => ({
+        skillId: 'g3.add.4d',
+        problem: '1 + 1',
+        answer: '2',
+        correct: true,
+      }))
+      localStorage.setItem('lumen.v1', JSON.stringify(record))
+    })
+    await page.reload()
+    await enterFamily()
+    await expect(page.getByText('A beginning check is not finished.')).toBeVisible()
+    await page.getByRole('button', { name: 'Resume' }).click()
+    await expect(page.getByText('22 of 22')).toBeVisible()
+    await press(page, '1')
+    await page.getByRole('button', { name: 'Check', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Done.' })).toBeVisible()
+    await page.getByRole('button', { name: 'Home', exact: true }).click()
+    await expect(page.getByRole('heading', { name: /Maya/ })).toBeVisible()
+    await lockedOut()
+    await page.getByRole('button', { name: 'Family' }).click()
+    await expect(page.getByRole('heading', { name: 'Enter the parent PIN' })).toBeVisible()
+    await lockedOut()
+    await page.getByRole('button', { name: 'Back to Student' }).click()
+  }
+
+  await enterFamily()
+  await page.getByRole('button', { name: 'Ending check' }).click()
+  await expect(page.getByText('1 of 20')).toBeVisible()
+  await page.getByRole('button', { name: 'Leave set and go home' }).click()
+  await expect(page.getByRole('heading', { name: /Maya/ })).toBeVisible()
+  await lockedOut()
+  await enterFamily()
+  await expect(page.getByText('An ending check is not finished.')).toBeVisible()
+  await page.getByRole('button', { name: 'Discard' }).click()
+  await expect(page.getByText('An ending check is not finished.')).toHaveCount(0)
 })
